@@ -35,7 +35,7 @@ Data can also be exported to Excel and PDF. PDF accounting documents are always 
 
 - Node.js 22 or later
 - A running WarehouseAPI instance (default `http://localhost:5037`)
-- The scheduling service at `http://localhost:5149`, if you use location allocation
+- The scheduling service, if you use location allocation (defaults to `https://wms-slap-algorithm.onrender.com`)
 
 ### Installation
 
@@ -55,7 +55,7 @@ cp .env.example .env
 | --- | --- |
 | `VITE_API_BASE_URL` | WarehouseAPI base URL, **must end with `/`**. Example: `http://localhost:5037/WarehouseAPI/` |
 
-The scheduling service URL is currently hardcoded in `src/api/axiosAlgorithm.js`.
+`VITE_SCHEDULING_BASE_URL` is optional and overrides the scheduling service base URL (default `https://wms-slap-algorithm.onrender.com/api/`, **must end with `/`**).
 
 ### Run the app
 

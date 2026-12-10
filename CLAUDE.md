@@ -40,7 +40,7 @@ A top-level screen (e.g. `GoodReceipt.jsx`) is a tab container: it keeps the act
 - `src/api/axiosClient.js` adds the bearer token, **unwraps `response.data`** (API modules resolve to the body), and on 401 refreshes once while queueing concurrent requests.
 - The access token lives only in Redux; the refresh token is in `localStorage`. `LoginGuard` refreshes silently after a reload. Roles and `employeeId` are decoded from the JWT (`src/api/authApi.js`).
 - The backend returns HTTP 400 for every error with `{ code, message, detail }`. Use `getApiErrorMessage` from `src/api/apiError.js`. Success responses have no envelope.
-- `src/api/axiosAlgorithm.js` is a second client for the scheduling service (`schedulingApi.js`) with a hardcoded `http://localhost:5149/api/` base URL and no auth.
+- `src/api/axiosAlgorithm.js` is a second client for the scheduling service (`schedulingApi.js`) with no auth. Its base URL is `VITE_SCHEDULING_BASE_URL`, defaulting to the deployed `https://wms-slap-algorithm.onrender.com/api/`.
 - Endpoint contracts are documented in `UserGuide/API_Guide_For_Frontend.md`. Its "no authentication" section is out of date; `Authentication_Authorization_Guide.md` covers auth.
 
 ### Realtime overview

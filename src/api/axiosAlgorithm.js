@@ -1,9 +1,11 @@
 import axios from 'axios';
 
+// Dịch vụ lập lịch (Algorithm Server). Đặt VITE_SCHEDULING_BASE_URL (kết thúc bằng "/") để ghi đè,
+// ví dụ khi chạy dịch vụ ở máy local.
+const BASE_URL = import.meta.env.VITE_SCHEDULING_BASE_URL || 'https://wms-slap-algorithm.onrender.com/api/';
+
 const axiosAlgorithm = axios.create ({
-    baseURL: 'http://localhost:5149/api/',
-    // baseURL: 'https://slapscheduling20250601103452.azurewebsites.net/api/',
-    // baseURL: 'https://67cebcbb125cd5af757bc819.mockapi.io/test/van/',
+    baseURL: BASE_URL,
     headers : {
       'Content-Type' : 'application/json',
     },
