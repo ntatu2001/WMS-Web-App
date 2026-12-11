@@ -1,0 +1,17 @@
+node_modules
+dist
+coverage
+playwright-report
+test-results
+e2e
+.git
+.github
+.vscode
+.claude
+graphify-out
+UserGuide
+ExcelTemplate
+
+# Không đưa cấu hình ở máy local vào image
+.env
+.env.*
