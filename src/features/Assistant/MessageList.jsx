@@ -17,6 +17,10 @@ const markdownComponents = {
 const TOOLS = [
     'search_documents', 'search_orders', 'get_order_detail', 'order_statistics',
     'find_material', 'get_stock_by_material', 'get_lot_stock',
+    'list_warehouses', 'get_warehouse_summary', 'get_location_info',
+    'search_locations', 'get_location_history', 'get_stock_summary',
+    'get_lot_info', 'find_lots', 'get_lot_history',
+    'inventory_movement_report', 'search_stock_takes',
 ];
 
 const MessageList = ({ messages, suggestions, onSuggest }) => {
