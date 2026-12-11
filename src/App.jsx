@@ -23,6 +23,7 @@ import FeatureUnavailable from "./features/Setting/presentation/FeatureUnavailab
 import UserManagement from "./features/Setting/presentation/UserManagement/UserManagement.jsx";
 import Account from "./features/Setting/presentation/Account/Account.jsx";
 import Appearance from "./features/Setting/presentation/Appearance/Appearance.jsx";
+import AiDocuments from "./features/Setting/presentation/AiDocuments/AiDocuments.jsx";
 import LotAdjustment from "./features/LotAdjustment/presentation/LotAdjustment/LotAdjustment.jsx";
 import { getDefaultRouteForRoles } from "./common/config/menuConfig.js";
 import useApplyTheme, { useResolvedTheme } from "./common/hooks/useApplyTheme.js";
@@ -157,6 +158,14 @@ function App() {
                       element={
                         <RequireRole roles={["Admin"]}>
                           <UserManagement onCancel={() => navigate(lastAccessedRoute.mainContent)} />
+                        </RequireRole>
+                      }
+                    />
+                    <Route
+                      path="documents"
+                      element={
+                        <RequireRole roles={["Admin"]}>
+                          <AiDocuments onCancel={() => navigate(lastAccessedRoute.mainContent)} />
                         </RequireRole>
                       }
                     />

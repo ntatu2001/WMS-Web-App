@@ -8,6 +8,8 @@ import styles from './MainLayout.module.scss';
 import { closeMobileNav, openMobileNav } from '../../../store/slices/uiSlice';
 import { useBreakpoint } from '../../hooks/useMediaQuery';
 import useTranslation from '../../hooks/useTranslation';
+import ChatWidget from '../../../features/Assistant/ChatWidget';
+import { isAiEnabled } from '../../../api/aiApi';
 
 const MainLayout = () => {
   const { t } = useTranslation();
@@ -50,6 +52,8 @@ const MainLayout = () => {
       <main className={clsx(styles.main)}>
         <Outlet />
       </main>
+
+      {isAiEnabled() && <ChatWidget />}
     </div>
   );
 };

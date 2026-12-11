@@ -1,0 +1,80 @@
+import React, { useEffect, useRef } from 'react';
+import clsx from 'clsx';
+import ReactMarkdown from 'react-markdown';
+import { BsRobot } from 'react-icons/bs';
+import useTranslation from '../../common/hooks/useTranslation';
+import SourceList from './SourceList';
+import styles from './Assistant.module.scss';
+
+// react-markdown không render HTML thô. Bỏ thêm ảnh: URL ảnh do nội dung tài liệu chèn vào
+// có thể gửi dữ liệu ra ngoài ngay khi hiển thị.
+const markdownComponents = {
+    a: ({ href, title, children }) => (
+        <a href={href} title={title} target="_blank" rel="noopener noreferrer">{children}</a>
+    ),
+};
+
+const TOOLS = [
+    'search_documents', 'search_orders', 'get_order_detail', 'order_statistics',
+    'find_material', 'get_stock_by_material', 'get_lot_stock',
+    'list_warehouses', 'get_warehouse_summary', 'get_location_info',
+    'search_locations', 'get_location_history', 'get_stock_summary',
+    'get_lot_info', 'find_lots', 'get_lot_history',
+    'inventory_movement_report', 'search_stock_takes',
+];
+
+const MessageList = ({ messages, suggestions, onSuggest }) => {
+    const { t } = useTranslation();
+    const endRef = useRef(null);
+
+    useEffect(() => {
+        endRef.current?.scrollIntoView?.({ block: 'end' });
+    }, [messages]);
+
+    return (
+        <div className={styles.messages} aria-live="polite">
+            {messages.length === 0 && (
+                <div className={styles.welcome}>
+                    <span className={styles.welcomeIcon} aria-hidden="true"><BsRobot /></span>
+                    <div className={styles.greeting}>{t('assistant.greeting')}</div>
+                    <div className={styles.welcomeText}>{t('assistant.welcome')}</div>
+                    <div className={styles.suggestions}>
+                        {suggestions.map((text) => (
+                            <button key={text} type="button" className={styles.suggestion} onClick={() => onSuggest(text)}>
+                                {text}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            )}
+            {messages.map((message) => (
+                <div key={message.key} className={clsx(styles.row, message.role === 'user' && styles.userRow)}>
+                    {message.role !== 'user' && (
+                        <span className={styles.messageAvatar} aria-hidden="true"><BsRobot /></span>
+                    )}
+                    <div className={clsx(styles.message, styles[message.role])}>
+                        {message.role === 'user' ? (
+                            message.content
+                        ) : (
+                            <ReactMarkdown disallowedElements={['img']} components={markdownComponents}>
+                                {message.content}
+                            </ReactMarkdown>
+                        )}
+                        {message.pending && !message.content && (
+                            <div className={styles.status}>
+                                <span className={styles.dots} aria-hidden="true"><i /><i /><i /></span>
+                                {!message.tool ? t('assistant.thinking')
+                                    : t(`assistant.tool.${TOOLS.includes(message.tool) ? message.tool : 'other'}`)}
+                            </div>
+                        )}
+                        {message.error && <div className={styles.error} role="alert">{message.error}</div>}
+                        <SourceList sources={message.sources} />
+                    </div>
+                </div>
+            ))}
+            <div ref={endRef} />
+        </div>
+    );
+};
+
+export default MessageList;
