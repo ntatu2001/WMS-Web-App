@@ -1,6 +1,45 @@
 // English dictionary. Must mirror vi.js shape. Best-effort warehouse terminology.
 
 export default {
+  assistant: {
+    open: 'Open assistant',
+    title: 'Warehouse assistant',
+    newChat: 'New conversation',
+    history: 'Recent conversations',
+    noHistory: 'No conversations yet.',
+    welcome: 'Ask about procedures, receipts, issues or stock.',
+    placeholder: 'Type your question...',
+    send: 'Send',
+    thinking: 'Thinking...',
+    sources: 'Sources',
+    error: 'Could not answer, please try again.',
+    rateLimited: 'Too many questions, please try again in a few minutes.',
+    loadError: 'Could not load conversations.',
+    tool: {
+      search_documents: 'Searching documents...',
+      search_orders: 'Looking up orders...',
+      get_order_detail: 'Opening the order...',
+      order_statistics: 'Summarizing...',
+      find_material: 'Finding the material...',
+      get_stock_by_material: 'Checking stock...',
+      get_lot_stock: 'Checking the lot...',
+    },
+    docs: {
+      title: 'Assistant documents',
+      file: 'Choose file',
+      titlePlaceholder: 'Title (optional)',
+      upload: 'Upload',
+      uploaded: 'Uploaded, processing.',
+      unchanged: 'File unchanged, kept the current version.',
+      empty: 'No documents yet.',
+      name: 'Document',
+      status: 'Status',
+      reindex: 'Reindex',
+      loadError: 'Could not load documents.',
+      actionError: 'The action failed.',
+      statuses: { processing: 'Processing', ready: 'Ready', failed: 'Failed' },
+    },
+  },
   common: {
     save: 'Save',
     cancel: 'Cancel',
@@ -41,6 +80,7 @@ export default {
   },
 
   menu: {
+    aiDocuments: 'Assistant documents',
     portal: 'WMS Portal',
     overview: 'Overview',
     storage: 'Storage',

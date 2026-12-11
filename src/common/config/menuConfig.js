@@ -11,7 +11,9 @@ import {
   AiOutlineUser,
   AiOutlineLogout,
   AiOutlineBgColors,
+  AiOutlineFileText,
 } from 'react-icons/ai';
+import { isAiEnabled } from '../../api/aiApi';
 
 // Nguồn dữ liệu menu dùng chung cho Sidebar và cho việc tính route mặc định theo role.
 // Mục không có `roles` nghĩa là mở cho mọi role đã đăng nhập.
@@ -32,6 +34,9 @@ export const menuItems = [
     isParent: true,
     subItems: [
       { id: 8.1, titleKey: 'menu.createUser', icon: AiOutlineUserAdd, path: '/setting/users', roles: ['Admin'] },
+      ...(isAiEnabled()
+        ? [{ id: 8.5, titleKey: 'menu.aiDocuments', icon: AiOutlineFileText, path: '/setting/documents', roles: ['Admin'] }]
+        : []),
       { id: 8.2, titleKey: 'menu.account', icon: AiOutlineUser, path: '/setting/account' },
       { id: 8.4, titleKey: 'menu.appearanceLanguage', icon: AiOutlineBgColors, path: '/setting/appearance' },
       { id: 8.3, titleKey: 'menu.logout', icon: AiOutlineLogout, path: '/setting/logout', danger: true },

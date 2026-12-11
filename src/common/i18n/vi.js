@@ -2,6 +2,45 @@
 // Keep keys stable; en.js must have the same shape.
 
 export default {
+  assistant: {
+    open: 'Mở trợ lý',
+    title: 'Trợ lý kho',
+    newChat: 'Hội thoại mới',
+    history: 'Hội thoại gần đây',
+    noHistory: 'Chưa có hội thoại nào.',
+    welcome: 'Hỏi về quy trình, phiếu nhập/xuất hoặc tồn kho.',
+    placeholder: 'Nhập câu hỏi...',
+    send: 'Gửi',
+    thinking: 'Đang suy nghĩ...',
+    sources: 'Nguồn',
+    error: 'Không trả lời được, hãy thử lại.',
+    rateLimited: 'Bạn hỏi quá nhanh, vui lòng thử lại sau ít phút.',
+    loadError: 'Không tải được hội thoại.',
+    tool: {
+      search_documents: 'Đang tìm trong tài liệu...',
+      search_orders: 'Đang tra phiếu...',
+      get_order_detail: 'Đang xem chi tiết phiếu...',
+      order_statistics: 'Đang tổng hợp số liệu...',
+      find_material: 'Đang tìm mặt hàng...',
+      get_stock_by_material: 'Đang xem tồn kho...',
+      get_lot_stock: 'Đang xem tồn của lô...',
+    },
+    docs: {
+      title: 'Tài liệu cho trợ lý',
+      file: 'Chọn file',
+      titlePlaceholder: 'Tiêu đề (không bắt buộc)',
+      upload: 'Tải lên',
+      uploaded: 'Đã tải lên, đang xử lý.',
+      unchanged: 'File không đổi, giữ bản hiện có.',
+      empty: 'Chưa có tài liệu nào.',
+      name: 'Tài liệu',
+      status: 'Trạng thái',
+      reindex: 'Index lại',
+      loadError: 'Không tải được danh sách tài liệu.',
+      actionError: 'Thao tác không thành công.',
+      statuses: { processing: 'Đang xử lý', ready: 'Sẵn sàng', failed: 'Lỗi' },
+    },
+  },
   common: {
     save: 'Lưu',
     cancel: 'Hủy',
@@ -42,6 +81,7 @@ export default {
   },
 
   menu: {
+    aiDocuments: 'Tài liệu trợ lý',
     portal: 'WMS Portal',
     overview: 'Tổng quan',
     storage: 'Lưu trữ',

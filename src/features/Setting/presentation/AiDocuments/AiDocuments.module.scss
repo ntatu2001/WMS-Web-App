@@ -1,0 +1,149 @@
+@use '../../../../common/styles/breakpoints' as bp;
+@use '../../../../common/styles/variables' as v;
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: var(--color-overlay);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    box-sizing: border-box;
+    z-index: 5;
+
+    @include bp.down(bp.$bp-sm) {
+        padding: 8px;
+    }
+}
+
+.panel {
+    width: 820px;
+    max-width: 100%;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: v.$color-surface;
+    color: v.$color-text;
+    border-radius: 16px;
+    box-shadow: v.$shadow-lg;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 28px;
+    border-bottom: 1px solid v.$color-border;
+}
+
+.title {
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.closeButton {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 9px;
+    background: none;
+    color: v.$color-text-muted;
+    font-size: 20px;
+    cursor: pointer;
+
+    &:hover {
+        background-color: v.$color-accent-soft;
+    }
+}
+
+.body {
+    flex: 1;
+    overflow: auto;
+    padding: 20px 28px;
+}
+
+.uploadForm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.textInput {
+    flex: 1;
+    min-width: 180px;
+    padding: 9px 12px;
+    border: 1.5px solid v.$color-border;
+    border-radius: v.$radius-sm;
+    background-color: v.$color-surface;
+    color: v.$color-text;
+}
+
+.primaryButton,
+.secondaryButton,
+.dangerButton {
+    padding: 8px 14px;
+    border: none;
+    border-radius: v.$radius-sm;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
+
+.primaryButton {
+    background-color: v.$color-teal-dark;
+    color: #fff;
+}
+
+.secondaryButton {
+    background-color: v.$color-surface-2;
+    color: v.$color-text;
+}
+
+.dangerButton {
+    background-color: var(--color-danger, #c0392b);
+    color: #fff;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+
+    th,
+    td {
+        padding: 10px 8px;
+        border-bottom: 1px solid v.$color-border;
+        text-align: left;
+        vertical-align: top;
+    }
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.muted {
+    color: v.$color-text-muted;
+    font-size: 12.5px;
+}
+
+.errorText {
+    color: var(--color-danger, #c0392b);
+    font-size: 12.5px;
+}
+
+.empty {
+    color: v.$color-text-muted;
+    text-align: center;
+    padding: 24px;
+}

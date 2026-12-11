@@ -24,9 +24,36 @@ axiosClient.interceptors.request.use(function (config) {
     return Promise.reject(error);
   });
 
-// Tự động refresh khi gặp 401, có hàng đợi tránh gọi refresh nhiều lần song song (guide mục 5.2)
-let isRefreshing = false;
-let pendingQueue = [];
+// Tự động refresh khi gặp 401 (guide mục 5.2). Mọi nơi cần refresh (axios và SSE của trợ lý) dùng chung
+// một promise, nên không bao giờ gọi Auth/Refresh hai lần song song.
+let refreshPromise = null;
+
+export function refreshAccessToken() {
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      try {
+        const refreshToken = store.getState().auth.refreshToken;
+        if (!refreshToken) {
+          throw new Error('Missing refresh token');
+        }
+
+        // Dùng axios trần (không qua axiosClient) để tránh đệ quy interceptor
+        const { data } = await axios.post(`${BASE_URL}Auth/Refresh`, { refreshToken });
+
+        store.dispatch(tokensRefreshed({ accessToken: data.accessToken, refreshToken: data.refreshToken }));
+        return data.accessToken;
+      } catch (refreshError) {
+        // Refresh token cũng hết hạn/không hợp lệ -> bắt buộc đăng nhập lại
+        store.dispatch(logout());
+        window.location.href = '/login';
+        throw refreshError;
+      } finally {
+        refreshPromise = null;
+      }
+    })();
+  }
+  return refreshPromise;
+}
 
 axiosClient.interceptors.response.use(function (response) {
     return response.data;
@@ -38,48 +65,10 @@ axiosClient.interceptors.response.use(function (response) {
       return Promise.reject(error);
     }
 
-    if (isRefreshing) {
-      // Đã có 1 request khác đang refresh — xếp hàng chờ token mới
-      return new Promise((resolve, reject) => {
-        pendingQueue.push({
-          onSuccess: (newAccessToken) => {
-            originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-            resolve(axiosClient(originalRequest));
-          },
-          onError: (refreshError) => reject(refreshError),
-        });
-      });
-    }
-
     originalRequest._retry = true;
-    isRefreshing = true;
-
-    try {
-      const refreshToken = store.getState().auth.refreshToken;
-      if (!refreshToken) {
-        throw error;
-      }
-
-      // Dùng axios trần (không qua axiosClient) để tránh đệ quy interceptor
-      const { data } = await axios.post(`${BASE_URL}Auth/Refresh`, { refreshToken });
-
-      store.dispatch(tokensRefreshed({ accessToken: data.accessToken, refreshToken: data.refreshToken }));
-
-      pendingQueue.forEach((callback) => callback.onSuccess(data.accessToken));
-      pendingQueue = [];
-
-      originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
-      return axiosClient(originalRequest);
-    } catch (refreshError) {
-      // Refresh token cũng hết hạn/không hợp lệ -> bắt buộc đăng nhập lại
-      pendingQueue.forEach((callback) => callback.onError(refreshError));
-      pendingQueue = [];
-      store.dispatch(logout());
-      window.location.href = '/login';
-      return Promise.reject(refreshError);
-    } finally {
-      isRefreshing = false;
-    }
+    const newAccessToken = await refreshAccessToken();
+    originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+    return axiosClient(originalRequest);
   });
 
 export default axiosClient;

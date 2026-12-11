@@ -29,6 +29,6 @@ export default defineConfig({
     // vì giá trị thật trong .env (khác origin, vd localhost:5037) — mọi request API trong
     // E2E đều bị page.route() mock lại nên không cần backend thật, và cùng origin giúp
     // tránh hẳn vấn đề CORS khi mock response cho request cross-origin.
-    env: { VITE_API_BASE_URL: '/api/', VITE_ROUTER_MODE: 'browser' },
+    env: { VITE_API_BASE_URL: '/api/', VITE_AI_BASE_URL: '/ai/', VITE_ROUTER_MODE: 'browser' },
   },
 });
