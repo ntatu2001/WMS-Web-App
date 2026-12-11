@@ -2,6 +2,15 @@
 
 export default {
   assistant: {
+    subtitle: 'Documents · Orders · Stock',
+    greeting: 'Hello! How can I help you?',
+    hint: 'Enter to send · Shift + Enter for a new line',
+    suggestions: {
+      procedure: 'What are the steps for receiving goods?',
+      safety: 'What should be checked for warehouse safety?',
+      orders: 'Are there pending receipts?',
+      statistics: 'Summarize issues by month',
+    },
     open: 'Open assistant',
     title: 'Warehouse assistant',
     newChat: 'New conversation',
@@ -16,6 +25,7 @@ export default {
     rateLimited: 'Too many questions, please try again in a few minutes.',
     loadError: 'Could not load conversations.',
     tool: {
+      other: 'Looking it up...',
       search_documents: 'Searching documents...',
       search_orders: 'Looking up orders...',
       get_order_detail: 'Opening the order...',
@@ -25,6 +35,7 @@ export default {
       get_lot_stock: 'Checking the lot...',
     },
     docs: {
+      confirmReplace: '"{name}" already exists. Uploading replaces it. Continue?',
       title: 'Assistant documents',
       file: 'Choose file',
       titlePlaceholder: 'Title (optional)',

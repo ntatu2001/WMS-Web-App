@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
+import { AiOutlineDelete, AiOutlineReload, AiOutlineUpload } from 'react-icons/ai';
 import aiApi from '../../../../api/aiApi';
 import { getApiErrorMessage } from '../../../../api/apiError';
 import useTranslation from '../../../../common/hooks/useTranslation';
@@ -59,6 +60,11 @@ const AiDocuments = ({ onCancel }) => {
         if (!file) {
             return;
         }
+        // Tên file định danh tài liệu: tải lên trùng tên sẽ thay bản cũ
+        if (documents?.some((doc) => doc.externalId === file.name)
+            && !window.confirm(t('assistant.docs.confirmReplace', { name: file.name }))) {
+            return;
+        }
         setIsUploading(true);
         await run(async () => {
             const result = await aiApi.uploadDocument(file, title.trim());
@@ -89,13 +95,17 @@ const AiDocuments = ({ onCancel }) => {
 
                 <div className={styles.body}>
                     <form className={styles.uploadForm} onSubmit={handleUpload}>
-                        <input
-                            ref={fileInputRef}
-                            type="file"
-                            accept={ACCEPT}
-                            aria-label={t('assistant.docs.file')}
-                            onChange={(e) => setFile(e.target.files[0] || null)}
-                        />
+                        <label className={styles.filePicker} title={file?.name}>
+                            <AiOutlineUpload aria-hidden="true" />
+                            <span>{file ? file.name : t('assistant.docs.file')}</span>
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept={ACCEPT}
+                                aria-label={t('assistant.docs.file')}
+                                onChange={(e) => setFile(e.target.files[0] || null)}
+                            />
+                        </label>
                         <input
                             type="text"
                             className={styles.textInput}
@@ -104,7 +114,7 @@ const AiDocuments = ({ onCancel }) => {
                             aria-label={t('assistant.docs.titlePlaceholder')}
                             onChange={(e) => setTitle(e.target.value)}
                         />
-                        <button type="submit" className={styles.primaryButton} disabled={!file || isUploading}>
+                        <button type="submit" className={styles.upload} disabled={!file || isUploading}>
                             {isUploading ? t('common.loading') : t('assistant.docs.upload')}
                         </button>
                     </form>
@@ -124,38 +134,42 @@ const AiDocuments = ({ onCancel }) => {
                                 {documents.map((doc) => (
                                     <tr key={doc.id}>
                                         <td>
-                                            <div>{doc.title}</div>
+                                            <div className={styles.name}>{doc.title}</div>
                                             <div className={styles.muted}>{doc.filename}</div>
                                         </td>
                                         <td>
-                                            {t(`assistant.docs.statuses.${doc.status}`)}
+                                            <span className={styles[doc.status]}>{t(`assistant.docs.statuses.${doc.status}`)}</span>
                                             {doc.error && <div className={styles.errorText}>{doc.error}</div>}
                                         </td>
-                                        <td className={styles.actions}>
-                                            {confirmingId === doc.id ? (
-                                                <>
-                                                    <button type="button" className={styles.dangerButton} onClick={() => handleDelete(doc.id)}>
-                                                        {t('common.confirm')}
-                                                    </button>
-                                                    <button type="button" className={styles.secondaryButton} onClick={() => setConfirmingId(null)}>
-                                                        {t('common.cancel')}
-                                                    </button>
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <button
-                                                        type="button"
-                                                        className={styles.secondaryButton}
-                                                        disabled={doc.status === 'processing'}
-                                                        onClick={() => run(() => aiApi.reindexDocument(doc.id))}
-                                                    >
-                                                        {t('assistant.docs.reindex')}
-                                                    </button>
-                                                    <button type="button" className={styles.secondaryButton} onClick={() => setConfirmingId(doc.id)}>
-                                                        {t('common.delete')}
-                                                    </button>
-                                                </>
-                                            )}
+                                        <td>
+                                            <div className={styles.actions}>
+                                                {confirmingId === doc.id ? (
+                                                    <>
+                                                        <button type="button" className={styles.delete} onClick={() => handleDelete(doc.id)}>
+                                                            {t('common.confirm')}
+                                                        </button>
+                                                        <button type="button" className={styles.cancel} onClick={() => setConfirmingId(null)}>
+                                                            {t('common.cancel')}
+                                                        </button>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <button
+                                                            type="button"
+                                                            className={styles.reindex}
+                                                            disabled={doc.status === 'processing'}
+                                                            onClick={() => run(() => aiApi.reindexDocument(doc.id))}
+                                                        >
+                                                            <AiOutlineReload aria-hidden="true" />
+                                                            {t('assistant.docs.reindex')}
+                                                        </button>
+                                                        <button type="button" className={styles.delete} onClick={() => setConfirmingId(doc.id)}>
+                                                            <AiOutlineDelete aria-hidden="true" />
+                                                            {t('common.delete')}
+                                                        </button>
+                                                    </>
+                                                )}
+                                            </div>
                                         </td>
                                     </tr>
                                 ))}

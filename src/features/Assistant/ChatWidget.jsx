@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { AiOutlineClose, AiOutlineDelete, AiOutlineHistory, AiOutlineMessage, AiOutlinePlus } from 'react-icons/ai';
+import { BsRobot } from 'react-icons/bs';
 import aiApi from '../../api/aiApi';
 import useTranslation from '../../common/hooks/useTranslation';
 import ChatInput from './ChatInput';
@@ -9,6 +11,8 @@ import styles from './Assistant.module.scss';
 // Gắn trong MainLayout: giữ hội thoại khi chuyển trang và tự huỷ khi đăng xuất.
 const ChatWidget = () => {
     const { t } = useTranslation();
+    // Staff chỉ hỏi được tài liệu nên không gợi ý câu hỏi về phiếu
+    const canAskOrders = useSelector((state) => state.auth.roles.some((r) => r === 'Admin' || r === 'Manager'));
     const [isOpen, setIsOpen] = useState(false);
     const [view, setView] = useState('chat');
     const [messages, setMessages] = useState([]);
@@ -55,7 +59,7 @@ const ChatWidget = () => {
                 finished = true;
             } else if (event === 'error') {
                 finished = true;
-                updateAnswer(answerKey, () => ({ error: data.message }));
+                updateAnswer(answerKey, () => ({ error: t('assistant.error') }));
             }
         };
 
@@ -66,6 +70,10 @@ const ChatWidget = () => {
             }
         } catch (error) {
             if (!controller.signal.aborted) {
+                // Hội thoại đã bị xoá ở nơi khác: câu hỏi sau mở hội thoại mới
+                if (error.status === 404) {
+                    setConversationId(null);
+                }
                 const key = error.status === 429 ? 'assistant.rateLimited' : 'assistant.error';
                 updateAnswer(answerKey, () => ({ error: t(key) }));
             }
@@ -150,7 +158,11 @@ const ChatWidget = () => {
     return (
         <section className={styles.panel} aria-label={t('assistant.title')}>
             <header className={styles.header}>
-                <span className={styles.title}>{t('assistant.title')}</span>
+                <span className={styles.avatar} aria-hidden="true"><BsRobot /></span>
+                <div className={styles.heading}>
+                    <span className={styles.title}>{t('assistant.title')}</span>
+                    <span className={styles.subtitle}>{t('assistant.subtitle')}</span>
+                </div>
                 <button type="button" className={styles.iconButton} onClick={startNew} aria-label={t('assistant.newChat')} title={t('assistant.newChat')}>
                     <AiOutlinePlus />
                 </button>
@@ -180,7 +192,12 @@ const ChatWidget = () => {
                     ))}
                 </ul>
             ) : (
-                <MessageList messages={messages} />
+                <MessageList
+                    messages={messages}
+                    suggestions={(canAskOrders ? ['procedure', 'orders', 'statistics'] : ['procedure', 'safety'])
+                        .map((key) => t(`assistant.suggestions.${key}`))}
+                    onSuggest={handleSend}
+                />
             )}
 
             <ChatInput onSend={(text) => { setView('chat'); handleSend(text); }} disabled={isStreaming} />

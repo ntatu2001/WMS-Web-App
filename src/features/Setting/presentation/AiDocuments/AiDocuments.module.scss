@@ -10,7 +10,8 @@
     justify-content: center;
     padding: 24px;
     box-sizing: border-box;
-    z-index: 5;
+    // Trên thanh menu (10) và nút chat (30)
+    z-index: 45;
 
     @include bp.down(bp.$bp-sm) {
         padding: 8px;
@@ -18,7 +19,7 @@
 }
 
 .panel {
-    width: 820px;
+    width: 920px;
     max-width: 100%;
     max-height: 90vh;
     display: flex;
@@ -28,19 +29,30 @@
     color: v.$color-text;
     border-radius: 16px;
     box-shadow: v.$shadow-lg;
+    // Cùng font với các màn hình Cài đặt khác
+    font-family: Arial, sans-serif;
+
+    button,
+    input {
+        font-family: inherit;
+    }
 }
 
 .header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 20px 28px;
+    padding: 20px 32px;
     border-bottom: 1px solid v.$color-border;
+
+    @include bp.down(bp.$bp-sm) {
+        padding: 14px 18px;
+    }
 }
 
 .title {
-    font-size: 21px;
-    font-weight: 800;
+    font-size: 22px;
+    font-weight: 700;
 }
 
 .closeButton {
@@ -50,7 +62,7 @@
     border-radius: 9px;
     background: none;
     color: v.$color-text-muted;
-    font-size: 20px;
+    font-size: 22px;
     cursor: pointer;
 
     &:hover {
@@ -61,55 +73,133 @@
 .body {
     flex: 1;
     overflow: auto;
-    padding: 20px 28px;
+    padding: 24px 32px;
+
+    @include bp.down(bp.$bp-sm) {
+        padding: 16px;
+    }
 }
 
 .uploadForm {
     display: flex;
     flex-wrap: wrap;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+    background-color: v.$color-surface-2;
+    border-radius: v.$radius-md;
+}
+
+// Input file gốc được ẩn đi (vẫn focus được bằng bàn phím), label đóng vai nút chọn file
+.filePicker {
+    position: relative;
+    flex: 1 1 240px;
+    min-width: 0;
+    display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 18px;
+    gap: 8px;
+    height: 42px;
+    padding: 0 14px;
+    box-sizing: border-box;
+    border: 1.5px dashed v.$color-teal-dark;
+    border-radius: 8px;
+    background-color: v.$color-surface;
+    font-size: 14px;
+    cursor: pointer;
+
+    svg {
+        flex-shrink: 0;
+        font-size: 18px;
+        color: v.$color-teal-dark;
+    }
+
+    span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+    }
+
+    &:focus-within {
+        outline: 2px solid v.$color-teal;
+    }
 }
 
 .textInput {
-    flex: 1;
-    min-width: 180px;
-    padding: 9px 12px;
+    flex: 1 1 220px;
+    min-width: 0;
+    height: 42px;
+    padding: 0 14px;
+    box-sizing: border-box;
     border: 1.5px solid v.$color-border;
-    border-radius: v.$radius-sm;
+    border-radius: 8px;
     background-color: v.$color-surface;
     color: v.$color-text;
+    font-size: 14px;
+
+    &:focus {
+        outline: none;
+        border-color: v.$color-teal;
+    }
 }
 
-.primaryButton,
-.secondaryButton,
-.dangerButton {
-    padding: 8px 14px;
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
     border: none;
-    border-radius: v.$radius-sm;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 13.5px;
     font-weight: 700;
+    white-space: nowrap;
     cursor: pointer;
 
+    svg {
+        font-size: 16px;
+    }
+
+    &:hover:not(:disabled) {
+        filter: brightness(1.1);
+    }
+
     &:disabled {
-        opacity: 0.5;
+        opacity: 0.45;
         cursor: not-allowed;
     }
 }
 
-.primaryButton {
+.upload {
+    composes: button;
+    height: 42px;
+    padding: 0 22px;
     background-color: v.$color-teal-dark;
-    color: #fff;
 }
 
-.secondaryButton {
+.reindex {
+    composes: button;
+    background-color: var(--status-info);
+}
+
+.delete {
+    composes: button;
+    background-color: var(--status-disconnected);
+}
+
+.cancel {
+    composes: button;
     background-color: v.$color-surface-2;
     color: v.$color-text;
-}
-
-.dangerButton {
-    background-color: var(--color-danger, #c0392b);
-    color: #fff;
 }
 
 .table {
@@ -119,27 +209,107 @@
 
     th,
     td {
-        padding: 10px 8px;
+        padding: 14px 10px;
         border-bottom: 1px solid v.$color-border;
         text-align: left;
-        vertical-align: top;
+        vertical-align: middle;
     }
+
+    th {
+        padding-top: 0;
+        padding-bottom: 10px;
+        color: v.$color-text-muted;
+        font-size: 12.5px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    tbody tr:hover {
+        background-color: v.$color-accent-soft;
+    }
+
+    // Cột trạng thái và thao tác co theo nội dung, phần còn lại cho tên tài liệu
+    th:not(:first-child),
+    td:not(:first-child) {
+        width: 1%;
+    }
+
+    // Màn hình hẹp: mỗi tài liệu thành một khối xếp dọc
+    @include bp.down(bp.$bp-sm) {
+        thead {
+            display: none;
+        }
+
+        tr {
+            display: block;
+            padding: 12px 0;
+            border-bottom: 1px solid v.$color-border;
+        }
+
+        td,
+        td:not(:first-child) {
+            display: block;
+            width: auto;
+            padding: 4px 0;
+            border: none;
+        }
+    }
+}
+
+.name {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.muted {
+    margin-top: 3px;
+    color: v.$color-text-muted;
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.ready {
+    composes: badge;
+    color: var(--status-success);
+    background-color: color-mix(in srgb, var(--status-success) 14%, transparent);
+}
+
+.processing {
+    composes: badge;
+    color: var(--status-warning);
+    background-color: color-mix(in srgb, var(--status-warning) 14%, transparent);
+}
+
+.failed {
+    composes: badge;
+    color: var(--status-error);
+    background-color: color-mix(in srgb, var(--status-error) 14%, transparent);
+}
+
+.errorText {
+    max-width: 220px;
+    margin-top: 4px;
+    color: var(--status-error);
+    font-size: 12.5px;
 }
 
 .actions {
     display: flex;
     justify-content: flex-end;
-    gap: 6px;
-}
+    gap: 8px;
 
-.muted {
-    color: v.$color-text-muted;
-    font-size: 12.5px;
-}
-
-.errorText {
-    color: var(--color-danger, #c0392b);
-    font-size: 12.5px;
+    @include bp.down(bp.$bp-sm) {
+        justify-content: flex-start;
+    }
 }
 
 .empty {

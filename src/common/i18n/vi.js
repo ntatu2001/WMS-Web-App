@@ -3,6 +3,15 @@
 
 export default {
   assistant: {
+    subtitle: 'Tài liệu · Phiếu kho · Tồn kho',
+    greeting: 'Xin chào! Tôi có thể giúp gì cho bạn?',
+    hint: 'Enter để gửi · Shift + Enter để xuống dòng',
+    suggestions: {
+      procedure: 'Quy trình nhập kho gồm những bước nào?',
+      safety: 'Cần kiểm tra gì để đảm bảo an toàn trong kho?',
+      orders: 'Có phiếu nhập nào đang chờ xử lý?',
+      statistics: 'Thống kê phiếu xuất theo tháng',
+    },
     open: 'Mở trợ lý',
     title: 'Trợ lý kho',
     newChat: 'Hội thoại mới',
@@ -17,6 +26,7 @@ export default {
     rateLimited: 'Bạn hỏi quá nhanh, vui lòng thử lại sau ít phút.',
     loadError: 'Không tải được hội thoại.',
     tool: {
+      other: 'Đang tra cứu...',
       search_documents: 'Đang tìm trong tài liệu...',
       search_orders: 'Đang tra phiếu...',
       get_order_detail: 'Đang xem chi tiết phiếu...',
@@ -26,6 +36,7 @@ export default {
       get_lot_stock: 'Đang xem tồn của lô...',
     },
     docs: {
+      confirmReplace: 'Đã có tài liệu "{name}". Tải lên sẽ thay bản cũ. Tiếp tục?',
       title: 'Tài liệu cho trợ lý',
       file: 'Chọn file',
       titlePlaceholder: 'Tiêu đề (không bắt buộc)',

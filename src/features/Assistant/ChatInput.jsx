@@ -27,20 +27,23 @@ const ChatInput = ({ onSend, disabled }) => {
     };
 
     return (
-        <form className={styles.inputRow} onSubmit={submit}>
-            <textarea
-                className={styles.input}
-                rows={2}
-                maxLength={MAX_LENGTH}
-                value={value}
-                onChange={(event) => setValue(event.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder={t('assistant.placeholder')}
-                aria-label={t('assistant.placeholder')}
-            />
-            <button type="submit" className={styles.sendButton} disabled={disabled || !value.trim()} aria-label={t('assistant.send')}>
-                <AiOutlineSend />
-            </button>
+        <form className={styles.composer} onSubmit={submit}>
+            <div className={styles.inputRow}>
+                <textarea
+                    className={styles.input}
+                    rows={2}
+                    maxLength={MAX_LENGTH}
+                    value={value}
+                    onChange={(event) => setValue(event.target.value)}
+                    onKeyDown={handleKeyDown}
+                    placeholder={t('assistant.placeholder')}
+                    aria-label={t('assistant.placeholder')}
+                />
+                <button type="submit" className={styles.sendButton} disabled={disabled || !value.trim()} aria-label={t('assistant.send')}>
+                    <AiOutlineSend />
+                </button>
+            </div>
+            <div className={styles.hint}>{t('assistant.hint')}</div>
         </form>
     );
 };
