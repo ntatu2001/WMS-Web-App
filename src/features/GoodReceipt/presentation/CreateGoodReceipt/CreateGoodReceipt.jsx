@@ -1,21 +1,8 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { FaTrash } from 'react-icons/fa';
-import { AiOutlinePlus, AiOutlineUpload, AiOutlineDownload } from 'react-icons/ai';
-import SectionTitle from '../../../../common/components/Text/SectionTitle.jsx';
-import Table from '../../../../common/components/Table/Table.jsx';
-import TableHeader from '../../../../common/components/Table/TableHeader.jsx';
-import TableCell from '../../../../common/components/Table/TableCell.jsx';
+import { AiOutlinePlus, AiOutlineUpload, AiOutlineDownload, AiOutlineDelete } from 'react-icons/ai';
 import SelectContainer from '../../../../common/components/Selection/SelectContainer.jsx';
 import Select from '../../../../common/components/Selection/Select.jsx';
-import FormGroup from '../../../../common/components/FormGroup/FormGroup.jsx';
-import ActionButton from '../../../../common/components/Button/ActionButton/ActionButton.jsx';
-import ContentContainer from '../../../../common/components/ContentContainer/ContentContainer.jsx';
 import DateInput from '../../../../common/components/DateInput/DateInput.jsx';
-import Label from '../../../../common/components/Label/Label.jsx';
-import FormSection from '../../../../common/components/Section/FormSection.jsx';
-import ListSection from '../../../../common/components/Section/ListSection.jsx';
-import DeleteButton from '../../../../common/components/Button/DeleteButton/DeleteButton.jsx';
-import Tag from '../../../../common/components/Tag/Tag.jsx';
 import inventoryReceiptApi from '../../../../api/inventoryReceiptApi.js';
 import wareHouseApi from '../../../../api/wareHouseApi.js';
 import supplierApi from '../../../../api/supplierApi.js';
@@ -28,7 +15,9 @@ import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { ClipLoader } from 'react-spinners';
 import useTranslation from '../../../../common/hooks/useTranslation';
-import useMediaQuery from '../../../../common/hooks/useMediaQuery';
+import SlipField from '../../../../common/components/SlipSheet/SlipField.jsx';
+import { cellSelectStyle, selectParts, wrapValue } from '../../../../common/components/SlipSheet/slipSelectProps.js';
+import styles from '../../../../common/components/SlipSheet/SlipSheet.module.scss';
 
 let rowIdCounter = 0;
 const createEmptyRow = () => ({
@@ -40,13 +29,8 @@ const createEmptyRow = () => ({
   importedQuantity: '',
 });
 
-const errorTextStyle = { color: 'var(--status-error)', fontSize: '12px', marginTop: '4px' };
-
 const CreateGoodReceipt = () => {
   const { t } = useTranslation();
-  // Stack the form + product-list columns vertically on tablet/mobile
-  // (includes iPad Pro portrait at 1024px).
-  const stackSections = useMediaQuery('(max-width: 1024px)');
   const [isLoading, setIsLoading] = useState(true);
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedWarehouse, setSelectedWarehouse] = useState(null);
@@ -404,266 +388,231 @@ const CreateGoodReceipt = () => {
     }
   };
 
+  if (isLoading) {
+    return (
+      <div className={styles.loading}>
+        <ClipLoader color="var(--color-teal-dark)" loading={isLoading} size={50} />
+      </div>
+    );
+  }
+
   return (
-    <ContentContainer style={{ display: "block" }}>
-      {isLoading ? (
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-          <ClipLoader color="var(--color-teal)" loading={isLoading} size={50} />
+    <div className={styles.sheet}>
+      <div className={styles.top}>
+        <h1 className={styles.title}>{t('receipt.slipTitle')}</h1>
+        <div className={styles.actions}>
+          <button type="button" className={styles.button} disabled={importing} onClick={() => fileInputRef.current?.click()}>
+            <AiOutlineUpload size={16} /> {importing ? t('receipt.importExcelReading') : t('receipt.importExcel')}
+          </button>
+          <button type="button" className={styles.button} onClick={downloadTemplate}>
+            <AiOutlineDownload size={16} /> {t('receipt.downloadTemplate')}
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".xlsx,.xls"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (f) handleImportFile(f);
+            }}
+          />
         </div>
-      ) : (
-        <>
-          <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-            <ActionButton
-              variant="secondary"
-              disabled={importing}
-              onClick={() => fileInputRef.current?.click()}
-              style={{ width: 'auto', margin: 0, padding: '10px 16px', fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-            >
-              <AiOutlineUpload size={16} /> {importing ? t('receipt.importExcelReading') : t('receipt.importExcel')}
-            </ActionButton>
-            <ActionButton
-              variant="secondary"
-              onClick={downloadTemplate}
-              style={{ width: 'auto', margin: 0, padding: '10px 16px', fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-            >
-              <AiOutlineDownload size={16} /> {t('receipt.downloadTemplate')}
-            </ActionButton>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".xlsx,.xls"
-              style={{ display: 'none' }}
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                e.target.value = '';
-                if (f) handleImportFile(f);
-              }}
-            />
-          </div>
+      </div>
 
-          {importErrors && (
-            <div style={{
-              border: '1px solid var(--status-error)', background: 'var(--color-surface-2)', color: 'var(--status-error)',
-              borderRadius: 8, padding: '12px 16px', marginBottom: 16, fontSize: 13,
-            }}>
-              <strong>{t('receipt.importErrorTitle')}</strong>
-              <ul style={{ margin: '8px 0 0', paddingLeft: 20 }}>
-                {importErrors.map((msg, i) => <li key={i}>{msg}</li>)}
-              </ul>
-            </div>
-          )}
+      {importErrors && (
+        <div className={`${styles.banner} ${styles.bannerError}`} role="alert">
+          <strong>{t('receipt.importErrorTitle')}</strong>
+          <ul>
+            {importErrors.map((msg, i) => <li key={i}>{msg}</li>)}
+          </ul>
+        </div>
+      )}
 
-          {importNotice && (
-            <div style={{
-              border: '1px solid var(--status-success)', background: 'var(--color-surface-2)', color: 'var(--status-success)',
-              borderRadius: 8, padding: '12px 16px', marginBottom: 16, fontSize: 13,
-            }}>
-              {importNotice}
-            </div>
-          )}
+      {importNotice && (
+        <div className={`${styles.banner} ${styles.bannerSuccess}`} role="status">{importNotice}</div>
+      )}
 
-          <div style={{ display: "flex", flexDirection: stackSections ? "column" : "row", gap: stackSections ? 20 : 0 }}>
-            <FormSection style={stackSections ? { width: "100%", marginRight: 0 } : undefined}>
-              <SectionTitle>{t('receipt.slipTitle')}</SectionTitle>
+      <div className={styles.fields}>
+        <SlipField label={t('receipt.warehouse')} error={fieldErrors.warehouse}>
+          <Select
+            value={selectedWarehouse}
+            onChange={(e) => setSelectedWarehouse(e.target.value)}
+            placeholder={t('receipt.selectWarehouseType')}
+            style={cellSelectStyle}
+            components={selectParts}
+          >
+            {uniqueWarehouseNames.map((warehouseName, index) => (
+              <option key={`warehouse-${index}`} value={warehouseName}>
+                {warehouseName}
+              </option>
+            ))}
+          </Select>
+        </SlipField>
+        <SlipField label={t('receipt.warehouseCode')} error={fieldErrors.zone}>
+          <Select
+            value={selectedZone}
+            onChange={(e) => setSelectedZone(e.target.value)}
+            placeholder={t('receipt.selectWarehouseCode')}
+            style={cellSelectStyle}
+            components={selectParts}
+          >
+            {wareHouses
+              .filter((warehouse) => warehouse.warehouseName === selectedWarehouse)
+              .map((warehouse, index) => (
+                <option key={`wareHouseId-${index}`} value={warehouse.warehouseId}>
+                  {warehouse.warehouseId}
+                </option>
+              ))}
+          </Select>
+        </SlipField>
+        <SlipField label={t('receipt.receiptDate')} error={fieldErrors.date} className={styles.fieldDate}>
+          <DateInput selectedDate={selectedDate} onChange={setSelectedDate} />
+        </SlipField>
+        <SlipField label={t('receipt.supplier')} error={fieldErrors.supplier} className={styles.fieldWide}>
+          <Select
+            value={selectedSupplier}
+            onChange={(e) => setSelectedSupplier(e.target.value)}
+            placeholder={t('receipt.selectSupplier')}
+            style={cellSelectStyle}
+            components={selectParts}
+          >
+            {suppliers.map((supplier, index) => (
+              <option key={`supplier-${index}`} value={supplier.supplierName}>
+                {supplier.supplierName}
+              </option>
+            ))}
+          </Select>
+        </SlipField>
+        <SlipField label={t('receipt.employee')} error={fieldErrors.person} className={styles.fieldWide}>
+          <Select
+            value={selectedPerson}
+            onChange={(e) => setSelectedPerson(e.target.value)}
+            placeholder={t('receipt.selectEmployee')}
+            style={cellSelectStyle}
+            components={selectParts}
+          >
+            {people.map((person, index) => (
+              <option key={`person-${index}`} value={person.employeeName}>
+                {person.employeeName}
+              </option>
+            ))}
+          </Select>
+        </SlipField>
+      </div>
 
-              <FormGroup>
-                <Label required>{t('receipt.warehouse')}</Label>
-                <SelectContainer>
-                  <Select
-                    value={selectedWarehouse}
-                    onChange={(e) => setSelectedWarehouse(e.target.value)}
-                    placeholder={t('receipt.selectWarehouseType')}
-                  >
-                    {uniqueWarehouseNames.map((warehouseName, index) => (
-                      <option key={`warehouse-${index}`} value={warehouseName}>
-                        {warehouseName}
-                      </option>
-                    ))}
-                  </Select>
-                </SelectContainer>
-              </FormGroup>
-              {fieldErrors.warehouse && <div style={errorTextStyle}>{fieldErrors.warehouse}</div>}
+      {Object.keys(rowErrors).length > 0 && (
+        <div className={`${styles.error} ${styles.rowsError}`}>{t('receipt.checkMissingRows')}</div>
+      )}
 
-              <FormGroup>
-                <Label required>{t('receipt.warehouseCode')}</Label>
-                <SelectContainer>
-                  <Select
-                    value={selectedZone}
-                    onChange={(e) => setSelectedZone(e.target.value)}
-                    placeholder={t('receipt.selectWarehouseCode')}
-                  >
-                    {wareHouses
-                      .filter((warehouse) => warehouse.warehouseName === selectedWarehouse)
-                      .map((warehouse, index) => (
-                        <option key={`wareHouseId-${index}`} value={warehouse.warehouseId}>
-                          {warehouse.warehouseId}
+      <div className={styles.tableScroll}>
+        <table className={styles.table} aria-label={t('receipt.productListTitle')}>
+          <thead>
+            <tr>
+              <th style={{ width: 56 }}>{t('receipt.colNo')}</th>
+              <th>{t('receipt.colProductName')}</th>
+              <th className={styles.codeCol} style={{ width: '15%' }}>{t('receipt.colProductId')}</th>
+              <th style={{ width: '19%' }}>{t('receipt.colLotOrPo')}</th>
+              <th style={{ width: 64 }}>{t('receipt.colUom')}</th>
+              <th className={styles.num} style={{ width: '16%' }}>{t('receipt.colReceiptQty')}</th>
+              <th style={{ width: 68 }} />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, index) => (
+              <tr key={row.id}>
+                <td><span className={styles.cellText}>{index + 1}</span></td>
+                <td>
+                  <SelectContainer>
+                    <Select
+                      value={row.materialName}
+                      onChange={(e) => handleMaterialNameChange(index, e.target.value)}
+                      placeholder={t('receipt.phProductName')}
+                      aria-label={t('receipt.colProductName')}
+                      valueStyle={wrapValue}
+                      components={selectParts}
+                    >
+                      {materialOptionNames.map((name, i) => (
+                        <option key={`material-${index}-${i}`} value={name}>
+                          {name}
                         </option>
                       ))}
-                  </Select>
-                </SelectContainer>
-              </FormGroup>
-              {fieldErrors.zone && <div style={errorTextStyle}>{fieldErrors.zone}</div>}
-
-              <FormGroup>
-                <Label required>{t('receipt.supplier')}</Label>
-                <SelectContainer>
-                  <Select
-                    value={selectedSupplier}
-                    onChange={(e) => setSelectedSupplier(e.target.value)}
-                    placeholder={t('receipt.selectSupplier')}
-                  >
-                    {suppliers.map((supplier, index) => (
-                      <option key={`supplier-${index}`} value={supplier.supplierName}>
-                        {supplier.supplierName}
-                      </option>
-                    ))}
-                  </Select>
-                </SelectContainer>
-              </FormGroup>
-              {fieldErrors.supplier && <div style={errorTextStyle}>{fieldErrors.supplier}</div>}
-
-              <FormGroup>
-                <Label required>{t('receipt.employee')}</Label>
-                <SelectContainer>
-                  <Select
-                    value={selectedPerson}
-                    onChange={(e) => setSelectedPerson(e.target.value)}
-                    placeholder={t('receipt.selectEmployee')}
-                  >
-                    {people.map((person, index) => (
-                      <option key={`person-${index}`} value={person.employeeName}>
-                        {person.employeeName}
-                      </option>
-                    ))}
-                  </Select>
-                </SelectContainer>
-              </FormGroup>
-              {fieldErrors.person && <div style={errorTextStyle}>{fieldErrors.person}</div>}
-
-              <FormGroup>
-                <Label required>{t('receipt.receiptDate')}</Label>
-                <SelectContainer>
-                  <DateInput
-                    selectedDate={selectedDate}
-                    onChange={setSelectedDate}
+                    </Select>
+                  </SelectContainer>
+                  {row.materialId && <div className={styles.codeUnder}>{row.materialId}</div>}
+                  {rowErrors[index]?.materialName && (
+                    <div className={styles.error}>{rowErrors[index].materialName}</div>
+                  )}
+                </td>
+                <td className={styles.codeCol}>
+                  <span className={`${styles.cellText} ${row.materialId ? styles.auto : styles.autoEmpty}`}>
+                    {row.materialId || '—'}
+                  </span>
+                </td>
+                <td>
+                  <input
+                    className={styles.input}
+                    type="text"
+                    placeholder={t('receipt.phLotOrPo')}
+                    aria-label={t('receipt.colLotOrPo')}
+                    value={row.lotNumber}
+                    onChange={(e) => handleLotNumberChange(index, e.target.value)}
                   />
-                </SelectContainer>
-              </FormGroup>
-              {fieldErrors.date && <div style={errorTextStyle}>{fieldErrors.date}</div>}
-            </FormSection>
+                  {rowErrors[index]?.lotNumber && (
+                    <div className={styles.error}>{rowErrors[index].lotNumber}</div>
+                  )}
+                </td>
+                <td>
+                  <span className={`${styles.cellText} ${row.unit ? styles.auto : styles.autoEmpty}`}>
+                    {row.unit || '—'}
+                  </span>
+                </td>
+                <td className={styles.num}>
+                  <input
+                    className={`${styles.input} ${styles.quantity}`}
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder={t('receipt.phReceiptQty')}
+                    aria-label={t('receipt.colReceiptQty')}
+                    value={row.importedQuantity}
+                    onChange={(e) => updateRow(index, 'importedQuantity', e.target.value)}
+                  />
+                  {rowErrors[index]?.importedQuantity && (
+                    <div className={styles.error}>{rowErrors[index].importedQuantity}</div>
+                  )}
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    className={styles.delete}
+                    onClick={() => removeRow(index)}
+                    disabled={rows.length === 1}
+                    aria-label={t('common.delete')}
+                    title={t('common.delete')}
+                  >
+                    <AiOutlineDelete size={18} />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
-            <ListSection style={{ width: stackSections ? "100%" : "50%" }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-                <SectionTitle style={{ marginBottom: 0 }}>{t('receipt.productListTitle')}</SectionTitle>
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <Tag variant="neutral">{t('receipt.rows', { count: rows.length })}</Tag>
-                  <Tag variant="accent">{t('receipt.totalQty', { count: totalQuantity })}</Tag>
-                </div>
-              </div>
+      <button type="button" className={`${styles.button} ${styles.addRow}`} onClick={addRow}>
+        <AiOutlinePlus size={16} /> {t('receipt.addRow')}
+      </button>
 
-              {Object.keys(rowErrors).length > 0 && (
-                <div style={{ ...errorTextStyle, marginBottom: '8px' }}>
-                  {t('receipt.checkMissingRows')}
-                </div>
-              )}
-
-              <div style={{ maxHeight: "400px", overflowY: "scroll" }}>
-                <Table style={{ tableLayout: "fixed", width: "100%" }}>
-                  <thead>
-                    <tr>
-                      <TableHeader style={{ width: "7%" }}>{t('receipt.colNo')}</TableHeader>
-                      <TableHeader style={{ width: "28%" }}>{t('receipt.colProductName')}</TableHeader>
-                      <TableHeader style={{ width: "18%" }}>{t('receipt.colProductId')}</TableHeader>
-                      <TableHeader style={{ width: "12%" }}>{t('receipt.colUom')}</TableHeader>
-                      <TableHeader style={{ width: "18%" }}>{t('receipt.colLotOrPo')}</TableHeader>
-                      <TableHeader style={{ width: "17%" }}>{t('receipt.colReceiptQty')}</TableHeader>
-                      <TableHeader style={{ width: "8%" }}></TableHeader>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((row, index) => (
-                      <tr key={row.id}>
-                        <TableCell>{index + 1}</TableCell>
-                        <TableCell>
-                          <SelectContainer>
-                            <Select
-                              value={row.materialName}
-                              onChange={(e) => handleMaterialNameChange(index, e.target.value)}
-                              placeholder={t('receipt.phProductName')}
-                              style={{ fontSize: "90%" }}
-                            >
-                              {materialOptionNames.map((name, i) => (
-                                <option key={`material-${index}-${i}`} value={name}>
-                                  {name}
-                                </option>
-                              ))}
-                            </Select>
-                          </SelectContainer>
-                          {rowErrors[index]?.materialName && (
-                            <div style={errorTextStyle}>{rowErrors[index].materialName}</div>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <span style={{ color: row.materialId ? "var(--color-text)" : "var(--color-text-muted)", fontSize: "90%" }}>
-                            {row.materialId || t('receipt.phProductId')}
-                          </span>
-                        </TableCell>
-                        <TableCell>
-                          <span style={{ color: row.unit ? "var(--color-text)" : "var(--color-text-muted)", fontSize: "90%" }}>
-                            {row.unit || t('receipt.colUom')}
-                          </span>
-                        </TableCell>
-                        <TableCell>
-                          <input
-                            style={{ textAlign: "center", width: "100%", fontSize: "90%" }}
-                            type="text"
-                            placeholder={t('receipt.phLotOrPo')}
-                            value={row.lotNumber}
-                            onChange={(e) => handleLotNumberChange(index, e.target.value)}
-                          />
-                          {rowErrors[index]?.lotNumber && (
-                            <div style={errorTextStyle}>{rowErrors[index].lotNumber}</div>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <input
-                            style={{ textAlign: "center", width: "100%", fontSize: "90%" }}
-                            type="number"
-                            min="0"
-                            step="1"
-                            placeholder={t('receipt.phReceiptQty')}
-                            value={row.importedQuantity}
-                            onChange={(e) => updateRow(index, 'importedQuantity', e.target.value)}
-                          />
-                          {rowErrors[index]?.importedQuantity && (
-                            <div style={errorTextStyle}>{rowErrors[index].importedQuantity}</div>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <DeleteButton onClick={() => removeRow(index)} disabled={rows.length === 1}>
-                            <FaTrash size={16} color="#FF2115" />
-                          </DeleteButton>
-                        </TableCell>
-                      </tr>
-                    ))}
-                  </tbody>
-                </Table>
-              </div>
-
-              <ActionButton variant="secondary" onClick={addRow} style={{ width: 'auto', margin: '16px 0 0', padding: '10px 16px', fontSize: '14px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                <AiOutlinePlus size={16} /> {t('receipt.addRow')}
-              </ActionButton>
-            </ListSection>
-          </div>
-          <ActionButton
-            style={{ marginTop: '2rem', width: '35%', padding: '14px', fontSize: '14px' }}
-            onClick={createReceipt}
-          >
-            {t('receipt.submit')}
-          </ActionButton>
-        </>
-      )}
-    </ContentContainer>
+      <div className={styles.summary}>
+        <span className={styles.stat}>{t('receipt.rows', { count: '' })}<strong>{rows.length}</strong></span>
+        <span className={styles.stat}>{t('receipt.totalQty', { count: '' })}<strong>{totalQuantity}</strong></span>
+        <button type="button" className={styles.submit} onClick={createReceipt}>
+          {t('receipt.submit')}
+        </button>
+      </div>
+    </div>
   );
 };
 

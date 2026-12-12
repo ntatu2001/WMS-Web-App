@@ -13,16 +13,16 @@
 
 .main {
     flex: 1;
-    padding: 1.5rem;
+    --main-pad: 24px;
+    padding: var(--main-pad);
     background-color: var(--color-bg);
     color: var(--color-text);
-    min-height: 100vh;
+    min-height: 0;
     overflow-y: auto;
     min-width: 0; // allow flex child to shrink below its content's intrinsic width
 
     @include bp.down(bp.$bp-tablet) {
-        padding: 1rem;
-        min-height: 0;
+        --main-pad: 16px;
     }
 }
 

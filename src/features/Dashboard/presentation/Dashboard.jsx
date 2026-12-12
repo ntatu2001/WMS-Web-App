@@ -1,27 +1,16 @@
-import React from "react"
-import { useState, useEffect, useRef, useCallback } from "react"
-import HeaderContainer from "../../../common/components/Header/HeaderContainer.jsx"
-// import HeaderItem from "../../../common/components/Header/HeaderItem.jsx"
-import HeaderItem from "../../../common/components/Header/HeaderItem.jsx"
-import ActionButton from "../../../common/components/Button/ActionButton/ActionButton.jsx"
+import React, { useState, useEffect, useRef, useCallback } from "react"
 import styles from "./DashBoard.module.scss"
-import PieDonutChart from "../../../common/components/Chart/PieDonutChart.jsx"
 import overViewApi from "../../../api/overView.js"
 import useOverviewRealtime from "../../../common/hooks/useOverviewRealtime.js"
 import usePolling from "../../../common/hooks/usePolling.js"
 import { useResolvedTheme } from "../../../common/hooks/useApplyTheme.js"
 import useTranslation from "../../../common/hooks/useTranslation.js"
-import { buildChartTheme, mergeChartOptions } from "../../../common/utils/chartTheme.js"
-import {
-    listTodayEnter,
-    listTodayExport,
-    listTodayCheck,
-} from "../../../app/mockData/InventoryReceiptData.js"
-// import { data } from "autoprefixer"
-// import Chart from "react-apexcharts"
-// ApexCharts được nạp động trong useEffect bên dưới (window.ApexCharts).
+import { buildChartTheme, mergeChartOptions, chartSeriesColors } from "../../../common/utils/chartTheme.js"
+// ApexCharts được nạp động trong WarehouseChart bên dưới (window.ApexCharts).
 
-// Lấy dữ liệu tổng quan (getOverViewById) cho 1 mốc thời gian Today/ThisWeek/ThisMonth.
+const APEX_SRC = "https://cdn.jsdelivr.net/npm/apexcharts"
+
+// Dữ liệu tổng quan (getOverViewById) cho 1 mốc thời gian Today/ThisWeek/ThisMonth/ThisYear.
 const fetchOverviewByType = async (type) => {
     try {
         return await overViewApi.getOverViewById(type)
@@ -30,7 +19,7 @@ const fetchOverviewByType = async (type) => {
         return null
     }
 }
-// Lấy dữ liệu getInventoryActivityStats (thống kê theo kho) cho 1 mốc thời gian.
+// Thống kê theo kho (getInventoryActivityStats) cho 1 mốc thời gian.
 const fetchInventoryActivityStatsByType = async (type) => {
     try {
         return await overViewApi.getInventoryActivityStats(type)
@@ -40,6 +29,15 @@ const fetchInventoryActivityStatsByType = async (type) => {
     }
 }
 
+const EMPTY_BY_PERIOD = { Today: null, ThisWeek: null, ThisMonth: null, ThisYear: null }
+
+const PERIODS = [
+    { value: "Today", labelKey: "dashboard.today" },
+    { value: "ThisWeek", labelKey: "dashboard.thisWeek" },
+    { value: "ThisMonth", labelKey: "dashboard.thisMonth" },
+    { value: "ThisYear", labelKey: "dashboard.thisYear" },
+]
+
 // Nhãn + màu chấm trạng thái kết nối realtime hiển thị trên thanh tiêu đề.
 const REALTIME_STATUS_META = {
     connected: { color: "var(--status-connected)", labelKey: "dashboard.rtLive" },
@@ -48,75 +46,117 @@ const REALTIME_STATUS_META = {
     disconnected: { color: "var(--status-disconnected)", labelKey: "dashboard.rtOffline" },
 }
 
-const Dashboard = () => {
-    const [togleButtonColumnChart, setTogleButtonColumnChart] = useState([true, false, false, false])
-    const [dataEnter, setDataEnter] = useState(listTodayEnter)
-    const [filterDataEnter, setFilterDataEnter] = useState([])
-    const [dataExport, setDataExport] = useState(listTodayExport)
-    const [filterDataExport, setFilterDataExport] = useState([])
-    const [dataCheck, setDataCheck] = useState(listTodayCheck)
-    // const [dataTotal, setDataTotal] = useState(listTodayCheck)
-    const [filterDataTotal, setFilterDataTotal] = useState([])
-    const [overviewData, setOverviewData] = useState({
-        Today: null,
-        ThisWeek: null,
-        ThisMonth: null,
-        ThisYear: null,
-    })
-    const [overviewType, setOverviewType] = useState("Today") // "Today", "ThisWeek", "ThisMonth", "ThisYear"
-    const [warehouseStats, setWarehouseStats] = useState({
-        Today: null,
-        ThisWeek: null,
-        ThisMonth: null,
-        ThisYear: null,
-    })
-    const [warehouseStatsType, setWarehouseStatsType] = useState("Today")
-    const chartIssueRef = useRef(null);
-    const chartReceiptRef = useRef(null);
-    const resolvedTheme = useResolvedTheme();
-    const { t, lang } = useTranslation();
+// Một ô số liệu: tổng của kỳ, kèm phần đã đạt (số lượng + thanh tỉ lệ).
+const RatioStat = ({ title, total, totalLabel, part, partLabel }) => {
+    // Kỳ chưa có phiếu nào thì không có tỉ lệ (tránh hiện NaN%).
+    const percent = total > 0 ? Math.round((part / total) * 100) : null
+    return (
+        <section className={styles.stat}>
+            <h2 className={styles.statTitle}>{title}</h2>
+            <p className={styles.statTotal}>
+                <strong>{total}</strong> <span>{totalLabel}</span>
+            </p>
+            <div className={styles.bar} aria-hidden="true">
+                <div style={{ width: `${percent ?? 0}%` }} />
+            </div>
+            <p className={styles.statDetail}>
+                <span>{partLabel}: <strong>{part}</strong></span>
+                <strong>{percent === null ? "—" : `${percent}%`}</strong>
+            </p>
+        </section>
+    )
+}
+
+// Biểu đồ cột sản lượng theo kho, giãn theo chiều cao còn lại của màn hình.
+const WarehouseChart = ({ title, stats, color, categories, seriesName, theme, padRight = 0 }) => {
+    const ref = useRef(null)
+    // Gộp thành chuỗi để chỉ vẽ lại khi nội dung đổi, không phải mỗi lần render.
+    const dataKey = JSON.stringify([
+        "finishedProductQuantity",
+        "semiFinishedProductQuantity",
+        "rawMaterialQuantity",
+        "materialQuantity",
+        "packagingQuantity",
+    ].map((key) => Number(stats?.[key]) || 0))
+    const categoryKey = categories.join("|")
 
     useEffect(() => {
-        setFilterDataEnter(() => {
-            const value = [0, 0]
-            dataEnter.forEach((item) => {
-                if (item.status === "Hoàn thành") {
-                    value[1]++
-                } else {
-                    value[0]++
-                }
-            })
-            return value
-        })
-        setFilterDataExport(() => {
-            const value = [0, 0]
-            dataExport.forEach((item) => {
-                if (item.status === "Hoàn thành") {
-                    value[1]++
-                } else {
-                    value[0]++
-                }
-            })
-            return value
-        })
-        setFilterDataTotal(() => {
-            return [dataEnter.length, dataExport.length, dataCheck.length]
-        })
-    }, [dataEnter, dataExport, dataCheck])
-    
+        let chart = null
+        let cancelled = false
+
+        const render = () => {
+            if (cancelled || !ref.current || !window.ApexCharts) return
+            const options = {
+                chart: { type: "bar", height: "100%", toolbar: { show: false }, fontFamily: "inherit" },
+                plotOptions: { bar: { columnWidth: "52%", borderRadius: 3, dataLabels: { position: "top" } } },
+                dataLabels: {
+                    enabled: true,
+                    offsetY: -22,
+                    style: { fontSize: "14px", fontWeight: 700, colors: ["var(--color-text)"] },
+                },
+                xaxis: {
+                    categories: categoryKey.split("|"),
+                    labels: { hideOverlappingLabels: false, trim: false, style: { fontSize: "13px" } },
+                },
+                yaxis: {
+                    min: 0,
+                    forceNiceScale: true,
+                    labels: { formatter: (value) => Math.round(value), style: { fontSize: "13px" } },
+                },
+                grid: { padding: { left: 8, right: 8 + padRight } },
+                colors: [color],
+                series: [{ name: seriesName, data: JSON.parse(dataKey) }],
+                legend: { show: false },
+            }
+            chart = new window.ApexCharts(ref.current, mergeChartOptions(options, buildChartTheme(theme)))
+            chart.render()
+        }
+
+        if (window.ApexCharts) {
+            render()
+        } else {
+            let script = document.querySelector(`script[src="${APEX_SRC}"]`)
+            if (!script) {
+                script = document.createElement("script")
+                script.src = APEX_SRC
+                document.body.appendChild(script)
+            }
+            script.addEventListener("load", render)
+        }
+
+        return () => {
+            cancelled = true
+            chart?.destroy()
+        }
+    }, [dataKey, categoryKey, color, seriesName, theme, padRight])
+
+    return (
+        <section className={styles.chartPanel}>
+            <h2 className={styles.chartTitle}>{title}</h2>
+            <div className={styles.chartArea}>
+                <div ref={ref} className={styles.chartCanvas} />
+            </div>
+        </section>
+    )
+}
+
+const Dashboard = () => {
+    const [period, setPeriod] = useState("Today")
+    const [overviewData, setOverviewData] = useState(EMPTY_BY_PERIOD)
+    const [warehouseStats, setWarehouseStats] = useState(EMPTY_BY_PERIOD)
+    const [lastUpdatedAt, setLastUpdatedAt] = useState(null)
+    const theme = useResolvedTheme()
+    const { t, lang } = useTranslation()
+
     // Refs "gương" của state để các callback realtime/polling đọc được giá trị mới nhất mà không
-    // cần đưa vào dependency (tránh dựng lại kết nối SignalR mỗi lần đổi tab).
-    const overviewTypeRef = useRef(overviewType)
-    const warehouseStatsTypeRef = useRef(warehouseStatsType)
+    // cần đưa vào dependency (tránh dựng lại kết nối SignalR mỗi lần đổi mốc thời gian).
+    const periodRef = useRef(period)
     const overviewDataRef = useRef(overviewData)
     const warehouseStatsRef = useRef(warehouseStats)
     const lastRefetchAtRef = useRef(0)
-    useEffect(() => { overviewTypeRef.current = overviewType }, [overviewType])
-    useEffect(() => { warehouseStatsTypeRef.current = warehouseStatsType }, [warehouseStatsType])
+    useEffect(() => { periodRef.current = period }, [period])
     useEffect(() => { overviewDataRef.current = overviewData }, [overviewData])
     useEffect(() => { warehouseStatsRef.current = warehouseStats }, [warehouseStats])
-
-    const [lastUpdatedAt, setLastUpdatedAt] = useState(null)
 
     /**
      * Nạp dữ liệu overview cho 1 mốc thời gian. Mặc định dùng cache; force=true bỏ qua cache
@@ -135,64 +175,10 @@ const Dashboard = () => {
         setWarehouseStats((prev) => ({ ...prev, [type]: data }))
     }, [])
 
-    // Nạp overview theo overviewType nếu chưa có: chạy khi mount và khi bấm Tuần/Tháng lần đầu.
     useEffect(() => {
-        loadOverview(overviewType)
-    }, [overviewType, loadOverview])
-    // Update displayed data when overviewType changes
-    useEffect(() => {
-        const data = overviewData[overviewType]
-        if (data) {
-            // Nhập kho
-            setDataEnter(
-                Array(data.receiptOverview?.totalReceipts || 0)
-                    .fill({ status: "Hoàn thành" })
-                    .map((item, idx) =>
-                        idx < (data.receiptOverview?.completeReceipts || 0)
-                            ? { ...item, status: "Hoàn thành" }
-                            : { ...item, status: "Chưa hoàn thành" }
-                    )
-            )
-            setFilterDataEnter([
-                (data.receiptOverview?.totalReceipts || 0) - (data.receiptOverview?.completeReceipts || 0),
-                data.receiptOverview?.completeReceipts || 0,
-            ])
-            // Xuất kho
-            setDataExport(
-                Array(data.issueOverview?.totalIssues || 0)
-                    .fill({ status: "Hoàn thành" })
-                    .map((item, idx) =>
-                        idx < (data.issueOverview?.completeIssues || 0)
-                            ? { ...item, status: "Hoàn thành" }
-                            : { ...item, status: "Chưa hoàn thành" }
-                    )
-            )
-            setFilterDataExport([
-                (data.issueOverview?.totalIssues || 0) - (data.issueOverview?.completeIssues || 0),
-                data.issueOverview?.completeIssues || 0,
-            ])
-            // Kiểm kê
-            setDataCheck(
-                Array(data.stockTakeOverview?.totalStockTakes || 0)
-                    .fill({ status: "Định kỳ" })
-                    .map((item, idx) =>
-                        idx < (data.stockTakeOverview?.periodicStockTakes || 0)
-                            ? { ...item, status: "Định kỳ" }
-                            : { ...item, status: "Khác" }
-                    )
-            )
-            // Thống kê chung
-            setFilterDataTotal([
-                data.totalOverview?.totalReceipts || 0,
-                data.totalOverview?.totalIssues || 0,
-                data.totalOverview?.totalStockTakes || 0,
-            ])
-        }
-    }, [overviewType, overviewData])
-    // Nạp warehouseStats theo warehouseStatsType nếu chưa có: khi mount và khi bấm Tuần/Tháng lần đầu.
-    useEffect(() => {
-        loadWarehouseStats(warehouseStatsType)
-    }, [warehouseStatsType, loadWarehouseStats])
+        loadOverview(period)
+        loadWarehouseStats(period)
+    }, [period, loadOverview, loadWarehouseStats])
 
     // ── Realtime: nhận tín hiệu "overviewChanged" từ SignalR -> refetch mốc đang hiển thị ──────────
     const handleOverviewChanged = useCallback(() => {
@@ -201,21 +187,13 @@ const Dashboard = () => {
         if (now - lastRefetchAtRef.current < 1000) return
         lastRefetchAtRef.current = now
 
-        const curOverview = overviewTypeRef.current
-        const curWarehouse = warehouseStatsTypeRef.current
-        loadOverview(curOverview, { force: true })
-        loadWarehouseStats(curWarehouse, { force: true })
-        // Các mốc thời gian không hiển thị -> đánh dấu stale để lần bấm tab sau tự nạp lại.
-        setOverviewData((prev) => {
-            const next = { ...prev }
-            Object.keys(next).forEach((k) => { if (k !== curOverview) next[k] = null })
-            return next
-        })
-        setWarehouseStats((prev) => {
-            const next = { ...prev }
-            Object.keys(next).forEach((k) => { if (k !== curWarehouse) next[k] = null })
-            return next
-        })
+        const current = periodRef.current
+        loadOverview(current, { force: true })
+        loadWarehouseStats(current, { force: true })
+        // Các mốc thời gian không hiển thị -> đánh dấu stale để lần chọn sau tự nạp lại.
+        const dropOthers = (prev) => ({ ...EMPTY_BY_PERIOD, [current]: prev[current] })
+        setOverviewData(dropOthers)
+        setWarehouseStats(dropOthers)
         setLastUpdatedAt(new Date())
     }, [loadOverview, loadWarehouseStats])
 
@@ -224,8 +202,8 @@ const Dashboard = () => {
     // Fallback: khi realtime không ở trạng thái connected, tự poll lại mỗi 60s.
     usePolling(
         () => {
-            loadOverview(overviewTypeRef.current, { force: true })
-            loadWarehouseStats(warehouseStatsTypeRef.current, { force: true })
+            loadOverview(periodRef.current, { force: true })
+            loadWarehouseStats(periodRef.current, { force: true })
             setLastUpdatedAt(new Date())
         },
         60000,
@@ -233,597 +211,102 @@ const Dashboard = () => {
     )
 
     const realtimeMeta = REALTIME_STATUS_META[realtimeStatus] || REALTIME_STATUS_META.connecting
-    // Hiển thị dữ liệu warehouseStats[warehouseStatsType] ra giao diện
-    useEffect(() => {
-        const stats = warehouseStats[warehouseStatsType]
-        if (stats) {
-            // Hiển thị dữ liệu ra console hoặc cập nhật state để render ra giao diện
-            console.log("warehouseByReceipt:", stats.warehouseByReceipt)
-            console.log("warehouseByIssue:", stats.warehouseByIssue)
-            
-        }
-    }, [warehouseStats, warehouseStatsType])
-    // Khi click ActionButton, cập nhật warehouseStatsType để ColumnChart hiển thị đúng dữ liệu API
-    useEffect(() => {
-        // Dynamically load ApexCharts if not already loaded
-        if (!window.ApexCharts) {
-            const script = document.createElement("script");
-            script.src = "https://cdn.jsdelivr.net/npm/apexcharts";
-            script.onload = () => {
-                renderCharts();
-            };
-            document.body.appendChild(script);
-        } else {
-            renderCharts();
-        }
 
-        function renderCharts() {
-            // Thống kê xuất kho theo kho hàng
-            if (chartIssueRef.current && window.ApexCharts) {
-                if (chartIssueRef.current._apexChart) {
-                    chartIssueRef.current._apexChart.destroy();
-                }
-                const stats = warehouseStats[warehouseStatsType]?.warehouseByIssue;
-                const data = stats
-                    ? [
-                        Number(stats.finishedProductQuantity) || 0,
-                        Number(stats.semiFinishedProductQuantity) || 0,
-                        Number(stats.rawMaterialQuantity) || 0,
-                        Number(stats.materialQuantity) || 0,
-                        Number(stats.packagingQuantity) || 0,
-                    ]
-                    : [0, 0, 0, 0, 0];
-                const options = {
-                    chart: {
-                        type: "bar",
-                        height: "100%",
-                        toolbar: { show: false },
-                    },
-                    title: {
-                        text: t('dashboard.chartIssueByWarehouse'),
-                        align: "center",
-                        style: { fontSize: "18px", fontWeight: "bold" }
-                    },
-                    plotOptions: {
-                        bar: {
-                            horizontal: false,
-                            columnWidth: "35%", // giảm columnWidth để cột cao hơn
-                            distributed: true,
-                            endingShape: "flat", // giữ nguyên đầu cột
-                        },
-                    },
-                    dataLabels: { enabled: false },
-                    xaxis: {
-                        categories: [
-                            t('dashboard.whShortFinished'),
-                            t('dashboard.whShortSemiFinished'),
-                            t('dashboard.whShortRawMaterial'),
-                            t('dashboard.whShortSupplies'),
-                            t('dashboard.whShortPackaging'),
-                        ],
-                        labels: {
-                            // Nhãn kho tiếng Việt/tiếng Anh khá dài -> xoay nhẹ và tắt ẩn nhãn
-                            // trùng để không mất "Kho nguyên vật liệu" ở giữa trục hoành.
-                            rotate: -20,
-                            rotateAlways: true,
-                            hideOverlappingLabels: false,
-                            trim: false,
-                            style: {
-                                fontSize: "10px"
-                            }
-                        }
-                    },
-                    yaxis: {
-                        min: 0,
-                        title: { text: t('dashboard.axisOutput') },
-                        labels: {
-                            style: {
-                                fontSize: "14px"
-                            }
-                        }
-                    },
-                    grid: {
-                        padding: { left: 10, right: 10 }
-                    },
-                    colors: [
-                        "rgba(1, 0, 140, 0.8)",
-                        "rgba(80, 80, 255, 0.8)",
-                        "rgba(60,220,120,0.85)",
-                        "rgba(233,34,34,0.85)",
-                        "rgba(250,175,36,0.85)",
-                    ],
-                    series: [
-                        {
-                            name: t('dashboard.axisOutput'),
-                            data: data,
-                        },
-                    ],
-                    legend: { show: false },
-                };
-                chartIssueRef.current._apexChart = new window.ApexCharts(
-                    chartIssueRef.current,
-                    mergeChartOptions(options, buildChartTheme(resolvedTheme))
-                );
-                chartIssueRef.current._apexChart.render();
-            }
-            // Thống kê nhập kho theo kho hàng
-            if (chartReceiptRef.current && window.ApexCharts) {
-                if (chartReceiptRef.current._apexChart) {
-                    chartReceiptRef.current._apexChart.destroy();
-                }
-                const stats = warehouseStats[warehouseStatsType]?.warehouseByReceipt;
-                const data = stats
-                    ? [
-                        Number(stats.finishedProductQuantity) || 0,
-                        Number(stats.semiFinishedProductQuantity) || 0,
-                        Number(stats.rawMaterialQuantity) || 0,
-                        Number(stats.materialQuantity) || 0,
-                        Number(stats.packagingQuantity) || 0,
-                    ]
-                    : [0, 0, 0, 0, 0];
-                const options = {
-                    chart: {
-                        type: "bar",
-                        height: "100%",
-                        toolbar: { show: false },
-                    },
-                    title: {
-                        text: t('dashboard.chartReceiptByWarehouse'),
-                        align: "center",
-                        style: { fontSize: "18px", fontWeight: "bold" }
-                    },
-                    plotOptions: {
-                        bar: {
-                            horizontal: false,
-                            columnWidth: "35%", // giảm columnWidth để cột cao hơn
-                            distributed: true,
-                            endingShape: "flat", // giữ nguyên đầu cột
-                        },
-                    },
-                    dataLabels: { enabled: false },
-                    xaxis: {
-                        categories: [
-                            t('dashboard.whShortFinished'),
-                            t('dashboard.whShortSemiFinished'),
-                            t('dashboard.whShortRawMaterial'),
-                            t('dashboard.whShortSupplies'),
-                            t('dashboard.whShortPackaging'),
-                        ],
-                        labels: {
-                            // Nhãn kho tiếng Việt/tiếng Anh khá dài -> xoay nhẹ và tắt ẩn nhãn
-                            // trùng để không mất "Kho nguyên vật liệu" ở giữa trục hoành.
-                            rotate: -20,
-                            rotateAlways: true,
-                            hideOverlappingLabels: false,
-                            trim: false,
-                            style: {
-                                fontSize: "10px"
-                            }
-                        }
-                    },
-                    yaxis: {
-                        min: 0,
-                        title: { text: t('dashboard.axisOutput') },
-                        labels: {
-                            style: {
-                                fontSize: "14px"
-                            }
-                        }
-                    },
-                    grid: {
-                        padding: { left: 10, right: 10 }
-                    },
-                    colors: [
-                        "rgba(1, 0, 140, 0.8)",
-                        "rgba(80, 80, 255, 0.8)",
-                        "rgba(60,220,120,0.85)",
-                        "rgba(233,34,34,0.85)",
-                        "rgba(250,175,36,0.85)",
-                    ],
-                    series: [
-                        {
-                            name: t('dashboard.axisOutput'),
-                            data: data,
-                        },
-                    ],
-                    legend: { show: false },
-                };
-                chartReceiptRef.current._apexChart = new window.ApexCharts(
-                    chartReceiptRef.current,
-                    mergeChartOptions(options, buildChartTheme(resolvedTheme))
-                );
-                chartReceiptRef.current._apexChart.render();
-            }
-        }
-        // Cleanup
-        return () => {
-            if (chartIssueRef.current && chartIssueRef.current._apexChart) {
-                chartIssueRef.current._apexChart.destroy();
-            }
-            if (chartReceiptRef.current && chartReceiptRef.current._apexChart) {
-                chartReceiptRef.current._apexChart.destroy();
-            }
-        };
-    }, [warehouseStats, warehouseStatsType, resolvedTheme, t]);
+    const overview = overviewData[period]
+    const totalReceipts = overview?.totalOverview?.totalReceipts || 0
+    const totalIssues = overview?.totalOverview?.totalIssues || 0
+    const totalStockTakes = overview?.totalOverview?.totalStockTakes || 0
+
+    const stats = warehouseStats[period]
+    const colors = chartSeriesColors(theme)
+    const categories = [
+        t('dashboard.whShortFinished'),
+        t('dashboard.whShortSemiFinished'),
+        t('dashboard.whShortRawMaterial'),
+        t('dashboard.whShortSupplies'),
+        t('dashboard.whShortPackaging'),
+    ]
 
     return (
-        <div
-            className="w-full h-full flex flex-col gap-[2%]"
-            style={{
-                position: "relative",
-                zIndex: 1,
-                width: "100%",
-                height: "690px", // Điều chỉnh chiều cao phù hợp cho dashboard
-                overflow: "hidden",
-            }}
-        >
-            <HeaderContainer style={{ height: "5%", padding: "0", margin: "0" }}>
-                <HeaderItem>{t('dashboard.title')}</HeaderItem>
-            </HeaderContainer>
-            <div className="w-full h-[5%] flex justify-end items-center gap-[1%]  ">
+        <div className={styles.dashboard}>
+            <header className={styles.header}>
+                <h1 className={styles.title}>{t('dashboard.title')}</h1>
                 {/* Trạng thái kết nối realtime + thời điểm cập nhật gần nhất */}
-                <div className="mr-auto flex items-center gap-[6px] text-[12px] text-gray-600">
-                    <span className="inline-flex items-center gap-[4px]">
-                        <span
-                            style={{
-                                width: 8,
-                                height: 8,
-                                borderRadius: "9999px",
-                                backgroundColor: realtimeMeta.color,
-                                display: "inline-block",
-                            }}
-                        />
-                        {t(realtimeMeta.labelKey)}
-                    </span>
+                <p className={styles.status}>
+                    <span className={styles.dot} style={{ backgroundColor: realtimeMeta.color }} />
+                    <span>{t(realtimeMeta.labelKey)}</span>
                     {lastUpdatedAt && (
                         <span>{t('dashboard.updatedAt', { time: lastUpdatedAt.toLocaleTimeString(lang === 'en' ? 'en-US' : 'vi-VN') })}</span>
                     )}
+                </p>
+                <div className={styles.periods} role="group" aria-label={t('dashboard.period')}>
+                    {PERIODS.map(({ value, labelKey }) => (
+                        <button
+                            key={value}
+                            type="button"
+                            aria-pressed={period === value}
+                            onClick={() => setPeriod(value)}
+                        >
+                            {t(labelKey)}
+                        </button>
+                    ))}
                 </div>
-                {/* ActionButton cho biểu đồ Pie (tổng quan) */}
-                <ActionButton
-                    className={`${styles.actionButton} ${styles.hoverEffect} `}
-                    style={{
-                        width: "10%",
-                        height: "100%",
-                        marginBottom: 0,
-                        marginTop: 0,
-                        marginLeft: 0,
-                        marginRight: 0,
-                        padding: 0,
-                        fontSize: "12px",
-                        backgroundColor: overviewType === "Today" ? "var(--btn-toggle-on)" : "var(--btn-toggle-off)",
-                    }}
-                    onClick={() => setOverviewType("Today")}
-                >
-                    {t('dashboard.today')}
-                </ActionButton>
-                <ActionButton
-                    className={`${styles.actionButton} ${styles.hoverEffect}`}
-                    style={{
-                        width: "10%",
-                        height: "100%",
-                        marginBottom: 0,
-                        marginTop: 0,
-                        marginLeft: 0,
-                        marginRight: 0,
-                        padding: 0,
-                        fontSize: "12px",
-                        backgroundColor: overviewType === "ThisWeek" ? "var(--btn-toggle-on)" : "var(--btn-toggle-off)",
-                    }}
-                    onClick={() => setOverviewType("ThisWeek")}
-                >
-                    {t('dashboard.thisWeek')}
-                </ActionButton>
-                <ActionButton
-                    className={`${styles.actionButton} ${styles.hoverEffect}`}
-                    style={{
-                        width: "10%",
-                        height: "100%",
-                        marginBottom: 0,
-                        marginTop: 0,
-                        marginLeft: 0,
-                        marginRight: 0,
-                        padding: 0,
-                        fontSize: "12px",
-                        backgroundColor: overviewType === "ThisMonth" ? "var(--btn-toggle-on)" : "var(--btn-toggle-off)",
-                    }}
-                    onClick={() => setOverviewType("ThisMonth")}
-                >
-                    {t('dashboard.thisMonth')}
-                </ActionButton>
-                <ActionButton
-                    className={`${styles.actionButton} ${styles.hoverEffect}`}
-                    style={{
-                        width: "10%",
-                        height: "100%",
-                        marginBottom: 0,
-                        marginTop: 0,
-                        marginLeft: 0,
-                        marginRight: 0,
-                        padding: 0,
-                        fontSize: "12px",
-                        backgroundColor: overviewType === "ThisYear" ? "var(--btn-toggle-on)" : "var(--btn-toggle-off)",
-                    }}
-                    onClick={() => setOverviewType("ThisYear")}
-                >
-                    {t('dashboard.thisYear')}
-                </ActionButton>
+            </header>
+
+            <div className={styles.stats}>
+                <RatioStat
+                    title={t('dashboard.cardReceipt')}
+                    total={overview?.receiptOverview?.totalReceipts || 0}
+                    totalLabel={t('dashboard.total')}
+                    part={overview?.receiptOverview?.completeReceipts || 0}
+                    partLabel={t('dashboard.completed')}
+                />
+                <RatioStat
+                    title={t('dashboard.cardIssue')}
+                    total={overview?.issueOverview?.totalIssues || 0}
+                    totalLabel={t('dashboard.total')}
+                    part={overview?.issueOverview?.completeIssues || 0}
+                    partLabel={t('dashboard.completed')}
+                />
+                <RatioStat
+                    title={t('dashboard.cardStockTake')}
+                    total={overview?.stockTakeOverview?.totalStockTakes || 0}
+                    totalLabel={t('dashboard.total')}
+                    part={overview?.stockTakeOverview?.periodicStockTakes || 0}
+                    partLabel={t('dashboard.periodic')}
+                />
+                <section className={styles.stat}>
+                    <h2 className={styles.statTitle}>{t('dashboard.cardOverall')}</h2>
+                    <p className={styles.statTotal}>
+                        <strong>{totalReceipts + totalIssues + totalStockTakes}</strong> <span>{t('dashboard.total')}</span>
+                    </p>
+                    <p className={styles.breakdown}>
+                        <span>{t('dashboard.overallReceiptShort')}: <strong>{totalReceipts}</strong></span>
+                        <span>{t('dashboard.overallIssueShort')}: <strong>{totalIssues}</strong></span>
+                        <span>{t('dashboard.cardStockTake')}: <strong>{totalStockTakes}</strong></span>
+                    </p>
+                </section>
             </div>
-            
-            <div className="w-full h-[40%] flex gap-[1%] justify-between">
-                <div className=" h-full w-[23%] bg-[var(--color-surface)] rounded-lg shadow-md justify-center items-center">
-                    <HeaderContainer
-                        style={{ height: "15%", justifyContent: "center", padding: "0", margin: "0", width: "100%" }}
-                    >
-                        <HeaderItem>{t('dashboard.cardReceipt')}</HeaderItem>
-                    </HeaderContainer>
-                    <div className="h-[20%] w-full flex justify-around">
-                        <div className="flex-col justify-around w-[30%] h-full items-center text-center">
-                            <p className="font-bold">{`${dataEnter.length}`}</p>
-                            <p>{t('dashboard.total')}</p>
-                        </div>
-                        <div className="flex-col justify-around w-[30%] h-full items-center text-center">
-                            <p className="font-bold">{`${filterDataEnter[1]}`}</p>
-                            <p>{t('dashboard.completed')}</p>
-                        </div>
-                        <div className="flex-col justify-around w-[30%] h-full items-center text-center">
-                            <p className="font-bold">{`${((filterDataEnter[1] / dataEnter.length) * 100).toFixed(0)}%`}</p>
-                            <p>{t('dashboard.rate')}</p>
-                        </div>
-                    </div>
-                    <div className="h-[60%] w-[100%] ">
-                        <PieDonutChart
-                            height={"100%"}
-                            width={"100%"}
-                            name={""}
-                            fontSize={"0.8rem"}
-                            label={t('dashboard.total')}
-                            unit={""}
-                            dataChartLabels={[t('dashboard.notCompleted'), t('dashboard.completed')]}
-                            dataChartValue={filterDataEnter}
-                            // arrayColors={[
-                            //     "rgba(233,34,34,0.85)",
-                            //     "rgba(60,220,120,0.85)",
-                            //     "rgba(250,175,36,0.85)",
-                            //     "rgba(0,155,250,0.85)",
-                            // ]}
-                        />
-                    </div>
-                </div>
-                <div className=" h-full w-[23%] bg-[var(--color-surface)] rounded-lg shadow-md justify-center items-center">
-                    <HeaderContainer
-                        style={{ height: "15%", justifyContent: "center", padding: "0", margin: "0", width: "100%" }}
-                    >
-                        <HeaderItem>{t('dashboard.cardIssue')}</HeaderItem>
-                    </HeaderContainer>
-                    <div className="h-[20%] w-full flex justify-around">
-                        <div className="flex-col justify-around w-[30%] h-full items-center text-center">
-                            <p className="font-bold">{`${dataExport.length}`}</p>
-                            <p>{t('dashboard.total')}</p>
-                        </div>
-                        <div className="flex-col justify-around w-[30%] h-full items-center text-center">
-                            <p className="font-bold">{`${filterDataExport[1]}`}</p>
-                            <p>{t('dashboard.completed')}</p>
-                        </div>
-                        <div className="flex-col justify-around w-[30%] h-full items-center text-center">
-                            <p className="font-bold">{`${((filterDataExport[1] / dataExport.length) * 100).toFixed(0)}%`}</p>
-                            <p>{t('dashboard.rate')}</p>
-                        </div>
-                    </div>
-                    <div className="h-[60%] w-[100%] ">
-                        <PieDonutChart
-                            height={"100%"}
-                            width={"100%"}
-                            name={""}
-                            fontSize={"0.8rem"}
-                            label={t('dashboard.total')}
-                            unit={""}
-                            dataChartLabels={[t('dashboard.notCompleted'), t('dashboard.completed')]}
-                            dataChartValue={filterDataExport}
-                            // arrayColors={[
-                            //     "rgba(233,34,34,0.85)",
-                            //     "rgba(60,220,120,0.85)",
-                            //     "rgba(250,175,36,0.85)",
-                            //     "rgba(0,155,250,0.85)",
-                            // ]}
-                        />
-                    </div>
-                </div>
-                <div className=" h-full w-[23%] bg-[var(--color-surface)] rounded-lg shadow-md justify-center items-center">
-                    <HeaderContainer
-                        style={{ height: "15%", justifyContent: "center", padding: "0", margin: "0", width: "100%" }}
-                    >
-                        <HeaderItem>{t('dashboard.cardStockTake')}</HeaderItem>
-                    </HeaderContainer>
-                    <div className="h-[20%] w-full flex justify-around">
-                        <div className="flex-col justify-around w-[30%] h-full items-center text-center">
-                            {/* Hiển thị tổng số kiểm kê từ stockTakeOverview.totalStockTakes */}
-                            <p className="font-bold">{`${overviewData[overviewType]?.stockTakeOverview?.totalStockTakes || 0}`}</p>
-                            <p>{t('dashboard.total')}</p>
-                        </div>
-                        <div className="flex-col justify-around w-[30%] h-full items-center text-center">
-                            {/* Hiển thị số kiểm kê định kỳ từ stockTakeOverview.periodicStockTakes */}
-                            <p className="font-bold">{`${overviewData[overviewType]?.stockTakeOverview?.periodicStockTakes || 0}`}</p>
-                            <p>{t('dashboard.periodic')}</p>
-                        </div>
-                        <div className="flex-col justify-around w-[30%] h-full items-center text-center">
-                            {/* Tính toán tỷ lệ đúng */}
-                            <p className="font-bold">
-                                {(overviewData[overviewType]?.stockTakeOverview?.totalStockTakes || 0) > 0
-                                    ? `${(
-                                        (overviewData[overviewType]?.stockTakeOverview?.periodicStockTakes || 0) /
-                                        (overviewData[overviewType]?.stockTakeOverview?.totalStockTakes || 1) *
-                                        100
-                                    ).toFixed(0)}%`
-                                    : "0%"}
-                            </p>
-                            <p>{t('dashboard.rate')}</p>
-                        </div>
-                    </div>
-                    <div className="h-[60%] w-[100%] ">
-                        <PieDonutChart
-                            height={"100%"}
-                            width={"100%"}
-                            name={""}
-                            fontSize={"0.8rem"}
-                            label={t('dashboard.total')}
-                            unit={""}
-                            // Đảm bảo nhãn đúng với dữ liệu
-                            dataChartLabels={[t('dashboard.other'), t('dashboard.periodic')]}
-                            dataChartValue={[
-                                (overviewData[overviewType]?.stockTakeOverview?.totalStockTakes || 0) -
-                                (overviewData[overviewType]?.stockTakeOverview?.periodicStockTakes || 0),
-                                overviewData[overviewType]?.stockTakeOverview?.periodicStockTakes || 0,
-                            ]}
-                            // arrayColors={[
-                            //     "rgba(233,34,34,0.85)",
-                            //     "rgba(60,220,120,0.85)",
-                            //     "rgba(250,175,36,0.85)",
-                            //     "rgba(0,155,250,0.85)",
-                            // ]}
-                        />
-                    </div>
-                </div>
-                <div className=" h-full w-[23%] bg-[var(--color-surface)] rounded-lg shadow-md justify-center items-center">
-                    <HeaderContainer
-                        style={{ height: "15%", justifyContent: "center", padding: "0", margin: "0", width: "100%" }}
-                    >
-                        <HeaderItem>{t('dashboard.cardOverall')}</HeaderItem>
-                    </HeaderContainer>
-                    <div className="h-[20%] w-full flex justify-around">
-                        <div className="flex-col justify-around w-[24%] h-full items-center text-center">
-                            <p className="font-bold">{`${filterDataTotal[0] + filterDataTotal[1] + filterDataTotal[2]}`}</p>
-                            <p>{t('dashboard.total')}</p>
-                        </div>
-                        <div className="flex-col justify-around w-[24%] h-full items-center text-center">
-                            <p className="font-bold">{`${filterDataTotal[0]}`}</p>
-                            <p>{t('dashboard.overallReceiptShort')}</p>
-                        </div>
-                        <div className="flex-col justify-around w-[24%] h-full items-center text-center">
-                            <p className="font-bold">{`${filterDataTotal[1]}`}</p>
-                            <p>{t('dashboard.overallIssueShort')}</p>
-                        </div>
-                        <div className="flex-col justify-around w-[24%] h-full items-center text-center">
-                            <p className="font-bold">{`${filterDataTotal[2]}`}</p>
-                            <p>{t('dashboard.cardStockTake')}</p>
-                        </div>
-                    </div>
-                    <div className="h-[60%] w-[100%] ">
-                        <PieDonutChart
-                            height={"100%"}
-                            width={"100%"}
-                            name={""}
-                            fontSize={"0.8rem"}
-                            label={t('dashboard.total')}
-                            unit={""}
-                            dataChartLabels={[t('dashboard.overallReceiptShort'), t('dashboard.overallIssueShort'), t('dashboard.cardStockTake')]}
-                            dataChartValue={filterDataTotal}
-                            // arrayColors={[
-                            //     "rgba(233,34,34,0.85)",
-                            //     "rgba(60,220,120,0.85)",
-                            //     "rgba(250,175,36,0.85)",
-                            //     "rgba(0,155,250,0.85)",
-                            // ]}
-                        />
-                    </div>
-                </div>
-            </div>
-            {/* ActionButton riêng cho ColumnChart (thống kê kho hàng) */}
-            <div className="w-full h-[5%] flex justify-end gap-[1%]  ">
-                <ActionButton
-                    className={`${styles.actionButton} ${styles.hoverEffect}`}
-                    style={{
-                        width: "10%",
-                        height: "100%",
-                        marginBottom: 0,
-                        marginTop: 0,
-                        marginLeft: 0,
-                        marginRight: 0,
-                        padding: 0,
-                        fontSize: "12px",
-                        backgroundColor: togleButtonColumnChart[0] ? "var(--btn-toggle-on)" : "var(--btn-toggle-off)",
-                    }}
-                    onClick={() => {
-                        setTogleButtonColumnChart([true, false, false, false])
-                        setWarehouseStatsType("Today")
-                    }}
-                >
-                    {t('dashboard.today')}
-                </ActionButton>
-                <ActionButton
-                    className={`${styles.actionButton} ${styles.hoverEffect}`}
-                    style={{
-                        width: "10%",
-                        height: "100%",
-                        marginBottom: 0,
-                        marginTop: 0,
-                        marginLeft: 0,
-                        marginRight: 0,
-                        padding: 0,
-                        fontSize: "12px",
-                        backgroundColor: togleButtonColumnChart[1] ? "var(--btn-toggle-on)" : "var(--btn-toggle-off)",
-                    }}
-                    onClick={() => {
-                        setTogleButtonColumnChart([false, true, false, false])
-                        setWarehouseStatsType("ThisWeek")
-                    }}
-                >
-                    {t('dashboard.thisWeek')}
-                </ActionButton>
-                <ActionButton
-                    className={`${styles.actionButton} ${styles.hoverEffect}`}
-                    style={{
-                        width: "10%",
-                        height: "100%",
-                        marginBottom: 0,
-                        marginTop: 0,
-                        marginLeft: 0,
-                        marginRight: 0,
-                        padding: 0,
-                        fontSize: "12px",
-                        backgroundColor: togleButtonColumnChart[2] ? "var(--btn-toggle-on)" : "var(--btn-toggle-off)",
-                    }}
-                    onClick={() => {
-                        setTogleButtonColumnChart([false, false, true, false])
-                        setWarehouseStatsType("ThisMonth")
-                    }}
-                >
-                    {t('dashboard.thisMonth')}
-                </ActionButton>
-                <ActionButton
-                    className={`${styles.actionButton} ${styles.hoverEffect}`}
-                    style={{
-                        width: "10%",
-                        height: "100%",
-                        marginBottom: 0,
-                        marginTop: 0,
-                        marginLeft: 0,
-                        marginRight: 0,
-                        padding: 0,
-                        fontSize: "12px",
-                        backgroundColor: togleButtonColumnChart[3] ? "var(--btn-toggle-on)" : "var(--btn-toggle-off)",
-                    }}
-                    onClick={() => {
-                        setTogleButtonColumnChart([false, false, false, true])
-                        setWarehouseStatsType("ThisYear")
-                    }}
-                >
-                    {t('dashboard.thisYear')}
-                </ActionButton>
-            </div>
-            <div className="w-full h-[40%] flex justify-between">
-                <div className=" h-full w-[48%] bg-[var(--color-surface)] rounded-lg shadow-md justify-center items-center p-[0.7%]">
-                    
-                    <div className="h-[100%] w-full ">
-                        <div ref={chartIssueRef} style={{ width: "100%", height: "100%" }} />
-                    </div>
-                </div>
-                <div className=" h-full w-[48%] bg-[var(--color-surface)] rounded-lg shadow-md justify-center items-center p-[0.7%]">
-                    
-                    <div className="h-[100%] w-full ">
-                        <div ref={chartReceiptRef} style={{ width: "100%", height: "100%" }} />
-                    </div>
-                </div>
+
+            <div className={styles.charts}>
+                <WarehouseChart
+                    title={t('dashboard.chartReceiptByWarehouse')}
+                    stats={stats?.warehouseByReceipt}
+                    color={colors.receipt}
+                    categories={categories}
+                    seriesName={t('dashboard.axisOutput')}
+                    theme={theme}
+                />
+                {/* padRight: chừa góc phải cho nút trợ lý nổi */}
+                <WarehouseChart
+                    title={t('dashboard.chartIssueByWarehouse')}
+                    stats={stats?.warehouseByIssue}
+                    color={colors.issue}
+                    categories={categories}
+                    seriesName={t('dashboard.axisOutput')}
+                    theme={theme}
+                    padRight={48}
+                />
             </div>
         </div>
     )

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import clsx from 'clsx';
 import SectionTitle from '../../../../common/components/Text/SectionTitle.jsx';
 import SelectContainer from '../../../../common/components/Selection/SelectContainer.jsx';
 import Select from '../../../../common/components/Selection/Select.jsx';
@@ -23,13 +22,15 @@ import { AiOutlineDownload } from 'react-icons/ai';
 import { exportTableToExcel, excelStamp } from '../../../../common/utils/exportTableToExcel.js';
 import useTranslation from '../../../../common/hooks/useTranslation';
 import { formatNumber } from '../../../../common/i18n/format';
-import styles from './Goods.module.scss';
+import styles from '../Catalogue/CatalogueShared.module.scss';
 
 const errorTextStyle = { color: 'var(--status-error)', fontSize: '12px', marginTop: '4px' };
 
 // Material/GetAllMaterials và Material/SearchMaterialsByMaterialId đều hỗ trợ phân trang thật
 // (pageNumber/itemsPerPage), nên duyệt danh sách hay tìm kiếm đều chỉ tải đúng 1 trang.
 const PAGE_SIZE = 7;
+
+const noColon = (text) => text.replace(/:$/, '');
 
 const fetchMaterials = async ({ pageNumber = 1, itemsPerPage = PAGE_SIZE } = {}) => {
   try {
@@ -398,10 +399,10 @@ const Goods = () => {
           </button>
         </div>
         {!isCreateSectionHidden && (
-          <div>
+          <div className={styles.cardBody}>
             <div className={styles.fieldGrid}>
               <div className={styles.field}>
-                <Label required>{t('catalogue.goods.productName')}</Label>
+                <Label required>{noColon(t('catalogue.goods.productName'))}</Label>
                 <input
                   type="text"
                   name="goodName"
@@ -413,7 +414,7 @@ const Goods = () => {
               </div>
 
               <div className={styles.field}>
-                <Label required>{t('catalogue.goods.productCode')}</Label>
+                <Label required>{noColon(t('catalogue.goods.productCode'))}</Label>
                 <input
                   type="text"
                   name="goodCode"
@@ -425,7 +426,7 @@ const Goods = () => {
               </div>
 
               <div className={styles.field}>
-                <Label required>{t('catalogue.goods.uom')}</Label>
+                <Label required>{noColon(t('catalogue.goods.uom'))}</Label>
                 <SelectContainer>
                   <Select
                     value={formData.unit}
@@ -443,7 +444,7 @@ const Goods = () => {
               </div>
 
               <div className={styles.field}>
-                <Label required>{t('catalogue.goods.productType')}</Label>
+                <Label required>{noColon(t('catalogue.goods.productType'))}</Label>
                 <SelectContainer>
                   <Select
                     value={formData.goodType}
@@ -461,7 +462,7 @@ const Goods = () => {
               </div>
 
               <div className={styles.field}>
-                <Label required>{t('catalogue.goods.minStock')}</Label>
+                <Label required>{noColon(t('catalogue.goods.minStock'))}</Label>
                 <input
                   type="number"
                   name="minimumStock"
@@ -474,7 +475,7 @@ const Goods = () => {
               </div>
 
               <div className={styles.field}>
-                <Label>{t('catalogue.goods.standardRate')}</Label>
+                <Label>{noColon(t('catalogue.goods.standardRate'))}</Label>
                 <input
                   type="number"
                   name="standardRate"
@@ -486,7 +487,7 @@ const Goods = () => {
               </div>
 
               <div className={styles.field}>
-                <Label>{t('catalogue.goods.dimensions')}</Label>
+                <Label>{noColon(t('catalogue.goods.dimensions'))}</Label>
                 <input
                   type="text"
                   name="dimensions"
@@ -498,7 +499,7 @@ const Goods = () => {
               </div>
 
               <div className={styles.field}>
-                <Label required>{t('catalogue.goods.price')}</Label>
+                <Label required>{noColon(t('catalogue.goods.price'))}</Label>
                 <input
                   type="number"
                   name="price"
@@ -511,7 +512,7 @@ const Goods = () => {
               </div>
 
               <div className={styles.field}>
-                <Label required>{t('catalogue.goods.storageLevelLimit')}</Label>
+                <Label required>{noColon(t('catalogue.goods.storageLevelLimit'))}</Label>
                 <input
                   type="number"
                   name="StorageLevel"
@@ -524,10 +525,10 @@ const Goods = () => {
                 {fieldErrors.storageLevel && <div style={errorTextStyle}>{fieldErrors.storageLevel}</div>}
               </div>
             </div>
-            <div style={{ display: "flex", justifyContent: "center", marginTop: "24px" }}>
+            <div className={styles.formActions}>
               <ActionButton
                 onClick={handleSave}
-                style={{ width: "240px", padding: "14px", fontSize: "15px" }}
+                style={{ width: "auto", minWidth: "200px", padding: "0 24px", fontSize: "14px", margin: 0, minHeight: "var(--control-h)" }}
               >
                 {t('catalogue.goods.createBtn')}
               </ActionButton>
@@ -564,55 +565,56 @@ const Goods = () => {
                   ))}
                 </Select>
               </SelectContainer>
-              <Label style={{ width: "120px", fontWeight: "bold" }}>{t('catalogue.goods.productCode')}</Label>
               <input
                 type="text"
                 value={searchCode}
                 onChange={(e) => setSearchCode(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                 placeholder={t('catalogue.goods.searchByCode')}
+                aria-label={t('catalogue.goods.searchByCode')}
                 className={styles.input}
-                style={{ flex: 1 }}
               />
               <ActionButton
                 onClick={handleSearch}
                 disabled={isSearching}
-                style={{ width: "130px", padding: "10px", fontSize: "14px", margin: 0 }}
+                style={{ width: "auto", minWidth: "110px", padding: "0 20px", fontSize: "14px", margin: 0, minHeight: "var(--control-h)" }}
               >
                 {isSearching ? <ClipLoader size={18} color="#fff" /> : t('common.search')}
               </ActionButton>
+              <div className={styles.toolbarEnd}>
               <Tag variant="accent">{t('catalogue.goods.countProducts', { count: totalItems })}</Tag>
               <ActionButton
                 variant="secondary"
                 onClick={handleExportExcel}
                 disabled={isExporting || isLoading || isSearching || totalItems === 0}
-                style={{ margin: 0, width: 'auto', padding: '10px 14px', fontSize: '14px', display: 'inline-flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap' }}
+                style={{ margin: 0, width: 'auto', padding: "0 14px", minHeight: "var(--control-h)", fontSize: "14px", display: "inline-flex", alignItems: 'center', gap: '6px', whiteSpace: 'nowrap' }}
               >
                 <AiOutlineDownload size={16} /> {isExporting ? t('catalogue.goods.exporting') : t('catalogue.goods.exportExcel')}
               </ActionButton>
+              </div>
             </div>
 
             <div className={styles.tableWrapper}>
               {isLoading || isSearching ? (
-                <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "160px" }}>
+                <div className={styles.loadingState}>
                   <ClipLoader size={40} color="var(--color-teal)" />
                 </div>
               ) : filteredData.length === 0 ? (
                 <div className={styles.emptyState}>{t('catalogue.goods.notFound')}</div>
               ) : (
-                <Table style={{ minWidth: '1200px' }}>
+                <Table className={styles.table} style={{ minWidth: '880px' }}>
                   <thead>
                     <tr>
-                      <TableHeader style={{ width: "48px" }}>{t('catalogue.goods.colNo')}</TableHeader>
-                      <TableHeader style={{ width: "220px" }}>{t('catalogue.goods.colName')}</TableHeader>
-                      <TableHeader style={{ width: "140px" }}>{t('catalogue.goods.colCode')}</TableHeader>
-                      <TableHeader style={{ width: "140px" }}>{t('catalogue.goods.colType')}</TableHeader>
-                      <TableHeader style={{ width: "80px" }}>{t('catalogue.goods.colUom')}</TableHeader>
-                      <TableHeader style={{ width: "120px" }}>{t('catalogue.goods.colPrice')}</TableHeader>
-                      <TableHeader style={{ width: "120px" }}>{t('catalogue.goods.colMinStock')}</TableHeader>
-                      <TableHeader style={{ width: "120px" }}>{t('catalogue.goods.colStandardRate')}</TableHeader>
-                      <TableHeader style={{ width: "140px" }}>{t('catalogue.goods.colDimensions')}</TableHeader>
-                      <TableHeader style={{ width: "140px" }}>{t('catalogue.goods.colStorageLevel')}</TableHeader>
+                      <TableHeader>{t('catalogue.goods.colNo')}</TableHeader>
+                      <TableHeader>{t('catalogue.goods.colName')}</TableHeader>
+                      <TableHeader>{t('catalogue.goods.colCode')}</TableHeader>
+                      <TableHeader>{t('catalogue.goods.colType')}</TableHeader>
+                      <TableHeader>{t('catalogue.goods.colUom')}</TableHeader>
+                      <TableHeader className={styles.num}>{t('catalogue.goods.colPrice')}</TableHeader>
+                      <TableHeader className={styles.num}>{t('catalogue.goods.colMinStock')}</TableHeader>
+                      <TableHeader className={styles.num}>{t('catalogue.goods.colStandardRate')}</TableHeader>
+                      <TableHeader>{t('catalogue.goods.colDimensions')}</TableHeader>
+                      <TableHeader>{t('catalogue.goods.colStorageLevel')}</TableHeader>
                     </tr>
                   </thead>
                   <tbody>
@@ -642,13 +644,13 @@ const Goods = () => {
                           <TableCell>{item.materialId}</TableCell>
                           <TableCell>{item.materialClassName || item.materialClassId}</TableCell>
                           <TableCell>{unitProperty ? unitProperty.propertyValue : "--"}</TableCell>
-                          <TableCell>{formatCurrency(priceProperty?.propertyValue, lang, t)}</TableCell>
-                          <TableCell>{minimumStockLevelProperty ? minimumStockLevelProperty.propertyValue : "0"}</TableCell>
-                          <TableCell>{defaultStockLevelProperty ? defaultStockLevelProperty.propertyValue : "0"}</TableCell>
+                          <TableCell className={styles.num}>{formatCurrency(priceProperty?.propertyValue, lang, t)}</TableCell>
+                          <TableCell className={styles.num}>{minimumStockLevelProperty ? minimumStockLevelProperty.propertyValue : "0"}</TableCell>
+                          <TableCell className={styles.num}>{defaultStockLevelProperty ? defaultStockLevelProperty.propertyValue : "0"}</TableCell>
                           <TableCell>{dimensions}</TableCell>
                           <TableCell>
                             {hasStorageLevel ? (
-                              <span className={clsx(styles.storagePill)} style={{ backgroundColor: storageLevel[storageLevelValue] }}>
+                              <span className={styles.storagePill} style={{ '--tag': storageLevel[storageLevelValue] }}>
                                 {t('catalogue.goods.floor', { n: storageLevelValue })}
                               </span>
                             ) : "--"}
@@ -661,6 +663,7 @@ const Goods = () => {
               )}
             </div>
             {!isLoading && !isSearching && (
+              <div className={styles.pagerRow}>
               <Pagination
                 currentPage={page}
                 totalItems={totalItems}
@@ -668,6 +671,7 @@ const Goods = () => {
                 onPageChange={setPage}
                 itemLabel={t('catalogue.goods.itemLabel')}
               />
+              </div>
             )}
           </div>
         )}

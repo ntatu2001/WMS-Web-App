@@ -14,16 +14,18 @@ import CreateGoodReceipt from '../CreateGoodReceipt/CreateGoodReceipt.jsx';
 import ManageGoodReceipt from '../ManageGoodReceipt/ManageGoodReceipt.jsx';
 import InCompleteReceipt from '../InCompleteReceipt/InCompleteReceipt.jsx';
 import ReceiptDistribution from '../InCompleteReceipt/ReceiptDistribution/ReceiptDistribution.jsx'
+import StepBadge from '../../../../common/components/Button/StepBadge.jsx';
 import ActionButton from '../../../../common/components/Button/ActionButton/ActionButton.jsx';
 import useTranslation from '../../../../common/hooks/useTranslation';
 
 const headerActionButtonStyle = {
+  width: "auto",
+  margin: 0,
   borderRadius: "6px",
-  minWidth: "220px",
+  minWidth: "0",
   height: "44px",
-  marginTop: 0,
-  padding: "0 16px",
-  fontSize: "15px",
+  padding: "0 12px",
+  fontSize: "14px",
   display: "inline-flex",
   alignItems: "center",
   justifyContent: "center",
@@ -123,7 +125,7 @@ const GoodReceipt = () => {
 
   return (
     <div style={{ backgroundColor: 'var(--color-bg)' }}>
-        <div style={{display: "flex", width: "100%", alignItems: "center"}}>
+        <div style={{display: "flex", width: "100%", alignItems: "center", flexWrap: "wrap", gap: 12}}>
             <HeaderContainer>
                 <HeaderItem>{t('receipt.heading')}</HeaderItem>
                 <Separator />
@@ -131,14 +133,14 @@ const GoodReceipt = () => {
             </HeaderContainer>
            
           {(activeTab === 'incomplete' || activeTab === 'viewResult') && (
-            <div style={{ display: 'flex', gap: '12px', marginLeft: 'auto', marginRight: '20px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginLeft: 'auto', marginBottom: '1.25rem' }}>
                 <ActionButton
                   active={activeTab === 'incomplete'}
                   variant={activeTab === 'incomplete' ? undefined : 'secondary'}
                   onClick={handleReceiptDistributionClick}
                   style={headerActionButtonStyle}
                 >
-                  <BiCube size={18} /> {t('receipt.btnDistribute')}
+                  <StepBadge n={1} /> <BiCube size={18} /> {t('receipt.btnDistribute')}
                 </ActionButton>
                 <ActionButton
                   active={activeTab === 'viewResult'}
@@ -146,7 +148,7 @@ const GoodReceipt = () => {
                   onClick={handleViewResultClick}
                   style={headerActionButtonStyle}
                 >
-                  <AiOutlineAppstore size={18} /> {t('receipt.btnViewResult')}
+                  <StepBadge n={2} /> <AiOutlineAppstore size={18} /> {t('receipt.btnViewResult')}
                 </ActionButton>
                 <ActionButton
                   variant="secondary"
@@ -154,7 +156,7 @@ const GoodReceipt = () => {
                   disabled={isApproving}
                   style={headerActionButtonStyle}
                 >
-                  <FaCheckCircle size={16} /> {t('receipt.btnApprove')}
+                  <StepBadge n={3} /> <FaCheckCircle size={16} /> {t('receipt.btnApprove')}
                 </ActionButton>
             </div>
           )}

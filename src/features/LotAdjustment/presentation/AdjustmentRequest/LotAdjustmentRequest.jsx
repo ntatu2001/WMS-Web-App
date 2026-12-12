@@ -1,20 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { FaTrash, FaChevronDown } from 'react-icons/fa';
 import clsx from 'clsx';
-import SectionTitle from '../../../../common/components/Text/SectionTitle.jsx';
-import Table from '../../../../common/components/Table/Table.jsx';
-import TableHeader from '../../../../common/components/Table/TableHeader.jsx';
-import TableCell from '../../../../common/components/Table/TableCell.jsx';
 import SelectContainer from '../../../../common/components/Selection/SelectContainer.jsx';
 import Select from '../../../../common/components/Selection/Select.jsx';
-import FormGroup from '../../../../common/components/FormGroup/FormGroup.jsx';
-import ActionButton from '../../../../common/components/Button/ActionButton/ActionButton.jsx';
-import ContentContainer from '../../../../common/components/ContentContainer/ContentContainer.jsx';
 import DateInput from '../../../../common/components/DateInput/DateInput.jsx';
-import Label from '../../../../common/components/Label/Label.jsx';
-import FormSection from '../../../../common/components/Section/FormSection.jsx';
-import ListSection from '../../../../common/components/Section/ListSection.jsx';
-import DeleteButton from '../../../../common/components/Button/DeleteButton/DeleteButton.jsx';
 import Tag from '../../../../common/components/Tag/Tag.jsx';
 import wareHouseApi from '../../../../api/wareHouseApi.js';
 import employeeApi from '../../../../api/employeeApi.js';
@@ -33,10 +22,12 @@ import "react-toastify/dist/ReactToastify.css";
 import { ClipLoader} from 'react-spinners';
 import styles from './LotAdjustmentRequest.module.scss';
 
-const errorTextStyle = { color: 'var(--status-error)', fontSize: '12px', marginTop: '4px' };
 
 const getVariance = (existingQuantity, realQuantity) => (Number(realQuantity) || 0) - (Number(existingQuantity) || 0);
 const getVarianceStatus = (variance) => (variance === 0 ? 'Khớp' : variance < 0 ? 'Thiếu' : 'Dư');
+
+// Chuỗi i18n có dấu ':' cuối; nhãn đặt phía trên ô nên không cần
+const noColon = (text) => text.replace(/:$/, '');
 
 const RequestLotAdjustment = () => {
     const { t } = useTranslation();
@@ -343,21 +334,23 @@ const RequestLotAdjustment = () => {
       const totalQuantity = subLots.reduce((sum, item) => sum + (Number(item.existingQuantity) || 0), 0);
 
     return (
-        <ContentContainer>
+        <div className={styles.layout}>
             {/* Left Section - Request Form */}
-            <FormSection style={{ flex: "0 0 380px", width: "380px" }}>
-                <SectionTitle>{t('inventory.formTitle')}</SectionTitle>
+            <aside className={styles.panel}>
+                <div className={styles.panelHead}>
+                    <h2 className={styles.panelTitle}>{t('inventory.formTitle')}</h2>
+                </div>
 
                 {isInitialLoading && (
-                    <div style={{ display: 'flex', justifyContent: 'center', margin: '20px 0' }}>
+                    <div className={styles.center}>
                         <ClipLoader color="var(--color-teal)" size={35} />
                     </div>
                 )}
 
                 {!isInitialLoading && (
                     <>
-                        <FormGroup>
-                            <Label required>{t('inventory.warehouse')}</Label>
+                        <div className={styles.field}>
+                            <label className={clsx(styles.label, styles.required)}>{noColon(t('inventory.warehouse'))}</label>
                             <SelectContainer>
                             <Select
                                 value={selectedWarehouse}
@@ -371,11 +364,11 @@ const RequestLotAdjustment = () => {
                                 ))}
                             </Select>
                             </SelectContainer>
-                        </FormGroup>
-                        {fieldErrors.warehouse && <div style={errorTextStyle}>{fieldErrors.warehouse}</div>}
+                        </div>
+                        {fieldErrors.warehouse && <div className={styles.error}>{fieldErrors.warehouse}</div>}
 
-                        <FormGroup>
-                            <Label required>{t('inventory.warehouseCode')}</Label>
+                        <div className={styles.field}>
+                            <label className={clsx(styles.label, styles.required)}>{noColon(t('inventory.warehouseCode'))}</label>
                             <SelectContainer>
                             <Select
                                 value={selectedZone}
@@ -391,11 +384,11 @@ const RequestLotAdjustment = () => {
                                     ))}
                             </Select>
                             </SelectContainer>
-                        </FormGroup>
-                        {fieldErrors.zone && <div style={errorTextStyle}>{fieldErrors.zone}</div>}
+                        </div>
+                        {fieldErrors.zone && <div className={styles.error}>{fieldErrors.zone}</div>}
 
-                        <FormGroup>
-                            <Label required>{t('inventory.lot')}</Label>
+                        <div className={styles.field}>
+                            <label className={clsx(styles.label, styles.required)}>{noColon(t('inventory.lot'))}</label>
                             <SelectContainer>
                                 <Select
                                 value={selectedLotNumber}
@@ -419,11 +412,11 @@ const RequestLotAdjustment = () => {
                                     </div>
                                 )}
                             </SelectContainer>
-                        </FormGroup>
-                        {fieldErrors.lot && <div style={errorTextStyle}>{fieldErrors.lot}</div>}
+                        </div>
+                        {fieldErrors.lot && <div className={styles.error}>{fieldErrors.lot}</div>}
 
-                        <FormGroup>
-                            <Label required>{t('inventory.type')}</Label>
+                        <div className={styles.field}>
+                            <label className={clsx(styles.label, styles.required)}>{noColon(t('inventory.type'))}</label>
                             <SelectContainer>
                                 <Select placeholder={t('inventory.selectType')}
                                         value={selectedLotAdjustmentType}
@@ -437,11 +430,11 @@ const RequestLotAdjustment = () => {
 
                                 </Select>
                             </SelectContainer>
-                        </FormGroup>
-                        {fieldErrors.type && <div style={errorTextStyle}>{fieldErrors.type}</div>}
+                        </div>
+                        {fieldErrors.type && <div className={styles.error}>{fieldErrors.type}</div>}
 
-                        <FormGroup>
-                            <Label required>{t('inventory.reason')}</Label>
+                        <div className={styles.field}>
+                            <label className={clsx(styles.label, styles.required)}>{noColon(t('inventory.reason'))}</label>
                             <SelectContainer>
                             <Select
                                 value={selectedReason}
@@ -455,11 +448,11 @@ const RequestLotAdjustment = () => {
                                 ))}
                             </Select>
                             </SelectContainer>
-                        </FormGroup>
-                        {fieldErrors.reason && <div style={errorTextStyle}>{fieldErrors.reason}</div>}
+                        </div>
+                        {fieldErrors.reason && <div className={styles.error}>{fieldErrors.reason}</div>}
 
-                        <FormGroup>
-                            <Label required>{t('inventory.employee')}</Label>
+                        <div className={styles.field}>
+                            <label className={clsx(styles.label, styles.required)}>{noColon(t('inventory.employee'))}</label>
                             <SelectContainer>
                             <Select
                                 value={selectedPerson}
@@ -473,196 +466,149 @@ const RequestLotAdjustment = () => {
                                 ))}
                             </Select>
                             </SelectContainer>
-                        </FormGroup>
-                        {fieldErrors.person && <div style={errorTextStyle}>{fieldErrors.person}</div>}
+                        </div>
+                        {fieldErrors.person && <div className={styles.error}>{fieldErrors.person}</div>}
 
-                        <FormGroup>
-                            <Label required>{t('inventory.performedDate')}</Label>
+                        <div className={styles.field}>
+                            <label className={clsx(styles.label, styles.required)}>{noColon(t('inventory.performedDate'))}</label>
                             <SelectContainer>
                                 <DateInput
                                     selectedDate={selectedDate}
                                     onChange={setSelectedDate}
                                 />
                             </SelectContainer>
-                        </FormGroup>
-                        {fieldErrors.date && <div style={errorTextStyle}>{fieldErrors.date}</div>}
+                        </div>
+                        {fieldErrors.date && <div className={styles.error}>{fieldErrors.date}</div>}
 
-                        {error && <div style={{ color: 'red', marginTop: '8px' }}>{error}</div>}
+                        {error && <div className={styles.error} role="alert">{error}</div>}
 
-                        <ActionButton
-                            onClick={createLotAdjustment}
-                            disabled={isCreateLoading}
-                            style={{ marginTop: '1.5rem', width: '37.5%', padding: '15px', fontSize: '15px' }}
-                        >
+                        <button type="button" className={styles.primary} onClick={createLotAdjustment} disabled={isCreateLoading}>
                             {isCreateLoading ? (
                                 <ClipLoader color="#ffffff" size={20} />
                             ) : (
                                 t('inventory.createRequest')
                             )}
-                        </ActionButton>
+                        </button>
                     </>
                 )}
-            </FormSection>
+            </aside>
 
             {/* Right Section - Check Detail */}
-            <ListSection elevated style={{ flex: "1 1 auto", minWidth: 0 }}>
-                <div className={styles.detailHeader}>
-                    <SectionTitle style={{width: "100%", marginBottom: 0}}>{t('inventory.detailTitle')}</SectionTitle>
+            <section className={styles.panel}>
+                <div className={styles.panelHead}>
+                    <h2 className={styles.panelTitle}>{t('inventory.detailTitle')}</h2>
                     <button
+                        type="button"
                         onClick={() => setIsDetailsVisible(!isDetailsVisible)}
                         className={styles.chevronButton}
+                        aria-expanded={isDetailsVisible}
                     >
-                        <FaChevronDown size={18} className={clsx(styles.chevronIcon, isDetailsVisible && styles.chevronOpen)} />
+                        <FaChevronDown size={16} className={clsx(styles.chevronIcon, isDetailsVisible && styles.chevronOpen)} />
                     </button>
                 </div>
 
                 {isDetailsVisible && (
                     <>
                     {isLotDetailsLoading ? (
-                        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '200px' }}>
+                        <div className={styles.center}>
                             <ClipLoader color="var(--color-teal)" size={40} />
                         </div>
                     ) : (
                         <>
-                        <div style={{ display: "flex" }}>
+                        <dl className={styles.facts}>
+                            <div><dt>{noColon(t('inventory.lotCode'))}</dt><dd>{selectedLotNumber || ''}</dd></div>
+                            <div><dt>{noColon(t('inventory.type'))}</dt><dd>{selectedLotAdjustmentType ? resolveLabel(adjustmentTypeLabelKey, selectedLotAdjustmentType, t) : ''}</dd></div>
+                            <div><dt>{noColon(t('inventory.totalQuantity'))}</dt><dd>{subLots.length > 0 ? totalQuantity : ''}</dd></div>
+                            <div><dt>{noColon(t('inventory.performedDate'))}</dt><dd>{selectedDate ? new Date(selectedDate).toLocaleString() : ''}</dd></div>
+                            <div><dt>{noColon(t('inventory.product'))}</dt><dd>{material?.materialName || ''}</dd></div>
+                            <div><dt>{noColon(t('inventory.productCode'))}</dt><dd>{material?.materialId || ''}</dd></div>
+                            <div><dt>{noColon(t('inventory.uom'))}</dt><dd>{unit || ''}</dd></div>
+                            <div><dt>{noColon(t('inventory.note'))}</dt><dd>{note === "None" ? "--" : note}</dd></div>
+                        </dl>
 
-                            <div style={{ display: "flex", flexDirection: "column", width: "50%" }}>
-
-                                <FormGroup style={{ position: "relative"}}>
-                                    <Label style={{ width: "35%", marginLeft: "30px" }}>{t('inventory.lotCode')}</Label>
-                                    <span className={styles.readOnlyField}>{selectedLotNumber || ""}</span>
-                                </FormGroup>
-
-                                <FormGroup>
-                                    <Label style={{ width: "35%", marginLeft: "30px" }}>{t('inventory.type')}</Label>
-                                    <span className={styles.readOnlyField}>{selectedLotAdjustmentType ? resolveLabel(adjustmentTypeLabelKey, selectedLotAdjustmentType, t) : ""}</span>
-                                </FormGroup>
-                            </div>
-
-                            <div style={{ display: "flex", flexDirection: "column", width: "50%" }}>
-                                <FormGroup style={{ position: "relative" }}>
-                                    <Label style={{ width: "36.3%", marginLeft: "10px" }}>{t('inventory.totalQuantity')}</Label>
-                                    <span className={styles.readOnlyField}>{subLots.length > 0 ? totalQuantity : ""}</span>
-                                </FormGroup>
-
-                                <FormGroup>
-                                    <Label style={{ width: "36.3%", marginLeft: "10px" }}>{t('inventory.performedDate')}</Label>
-                                    <span className={styles.readOnlyField}>{selectedDate ? new Date(selectedDate).toLocaleString() : ""}</span>
-                                </FormGroup>
-                            </div>
-                        </div>
-
-                        <SectionTitle style={{ textAlign: 'left', margin: "0px 30px" }}>{t('inventory.productInfo')}</SectionTitle>
-
-                        <FormSection className={styles.accentPanel} style={{ margin: "0px 10px 10px", height: "120px", padding: "10px", boxShadow: "none" }}>
-                            <div style={{ marginBottom: 0, display: "flex" }}>
-                                <div style={{ display: "flex", flexDirection: "column", width: "50%" }}>
-                                    <FormGroup style={{ marginLeft: "10px" }}>
-                                        <Label style={{ width: "38%" }}>{t('inventory.product')}</Label>
-                                        <span className={styles.readOnlyField} style={{ width: "55%", height: "40px", textAlign: "left" }}>{material?.materialName || ""}</span>
-                                    </FormGroup>
-
-                                    <FormGroup style={{ marginLeft: "10px" }}>
-                                        <Label style={{ width: "38%" }}>{t('inventory.uom')}</Label>
-                                        <span className={styles.readOnlyField} style={{ width: "55%", fontSize: "11px" }}>{unit || ""}</span>
-                                    </FormGroup>
-                                </div>
-
-                                <div style={{ display: "flex", flexDirection: "column", width: "50%" }}>
-                                    <FormGroup style={{ marginLeft: "10px" }}>
-                                        <Label style={{ width: "39%" }}>{t('inventory.productCode')}</Label>
-                                        <span className={styles.readOnlyField} style={{ width: "55%", height: "38px", fontSize: "11px" }}>{material?.materialId || ""}</span>
-                                    </FormGroup>
-
-                                    <FormGroup style={{ position: "relative" }}>
-                                        <Label style={{ width: "37.6%", marginLeft: "10px" }}>{t('inventory.note')}</Label>
-                                        <span className={styles.readOnlyField} style={{ width: "55%", height: "38px", fontSize: "11px" }}>{note === "None" ? "--" : note}</span>
-                                    </FormGroup>
-                                </div>
-                            </div>
-                        </FormSection>
-
-                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", margin: "0px 30px" }}>
-                            <SectionTitle style={{ textAlign: 'left', marginBottom: 0 }}>{t('inventory.checkAtLocation')}</SectionTitle>
+                        <div className={styles.panelHead}>
+                            <h3 className={styles.panelTitle}>{t('inventory.checkAtLocation')}</h3>
                             <Tag variant="neutral">{t('inventory.locationsCount', { count: subLots.length })}</Tag>
                         </div>
 
-                        <ListSection style={{ padding: 0, margin: "1.5%", boxShadow: "none", border: "none" }}>
-                            <div style={{ overflowY: 'auto', height: "300px" }}>
-                                {subLots.length === 0 ? (
-                                    <div className={styles.emptyState}>{t('inventory.noLocations')}</div>
-                                ) : (
-                                <Table>
-                                    <thead>
-                                        <tr>
-                                            <TableHeader style={{ width: "48px" }}>{t('inventory.colNo')}</TableHeader>
-                                            <TableHeader style={{width: "20%"}}>{t('inventory.colLocation')}</TableHeader>
-                                            <TableHeader>{t('inventory.colOnHand')}</TableHeader>
-                                            <TableHeader style={{width: "20%"}}>{t('inventory.colActual')}</TableHeader>
-                                            <TableHeader>{t('inventory.colDiff')}</TableHeader>
-                                            <TableHeader>{t('inventory.colNote')}</TableHeader>
-                                            <TableHeader style={{ width: "50px" }}></TableHeader>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {subLots.map((item, index) => {
-                                            const realQuantity = realQuantities[index]?.realQuantity || 0;
-                                            const variance = getVariance(item.existingQuantity, realQuantity);
-                                            const status = getVarianceStatus(variance);
-                                            return (
-                                            <tr key={index}>
-                                                <TableCell>{index + 1}</TableCell>
-                                                <TableCell>{item.locationId}</TableCell>
-                                                <TableCell>{item.existingQuantity}</TableCell>
-                                                <TableCell>
-                                                <input style={{textAlign: "center", width: "50%", border: "1px solid var(--color-border)", borderRadius: "6px"}}
+                        <div className={styles.tableScroll}>
+                            {subLots.length === 0 ? (
+                                <div className={styles.emptyState}>{t('inventory.noLocations')}</div>
+                            ) : (
+                            <table className={styles.table}>
+                                <thead>
+                                    <tr>
+                                        <th className={styles.colNo}>{t('inventory.colNo')}</th>
+                                        <th>{t('inventory.colLocation')}</th>
+                                        <th className={styles.num}>{t('inventory.colOnHand')}</th>
+                                        <th className={styles.colQty}>{t('inventory.colActual')}</th>
+                                        <th className={styles.num}>{t('inventory.colDiff')}</th>
+                                        <th>{t('inventory.colNote')}</th>
+                                        <th className={styles.colDel}></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {subLots.map((item, index) => {
+                                        const realQuantity = realQuantities[index]?.realQuantity || 0;
+                                        const variance = getVariance(item.existingQuantity, realQuantity);
+                                        const status = getVarianceStatus(variance);
+                                        return (
+                                        <tr key={index}>
+                                            <td className={styles.cellNo}>{index + 1}</td>
+                                            <td>{item.locationId}</td>
+                                            <td className={styles.num}>{item.existingQuantity}</td>
+                                            <td>
+                                                <input
+                                                    className={styles.cellInput}
                                                     type="number"
                                                     min="0"
                                                     step="1"
                                                     value={realQuantity}
                                                     onChange={(e) => handleRealQuantityChange(index, e.target.value)}
                                                 />
-                                                </TableCell>
-                                                <TableCell>
-                                                    <span style={{ color: stockTakeStatusColor[status], fontWeight: 700 }}>
-                                                        {variance > 0 ? `+${variance}` : variance}
-                                                    </span>
-                                                </TableCell>
-                                                <TableCell>
-                                                    <span className={styles.statusPill} style={{ backgroundColor: stockTakeStatusColor[status] }}>
-                                                        {resolveLabel(varianceStatusLabelKey, status, t)}
-                                                    </span>
-                                                </TableCell>
-                                                <TableCell>
-                                                    <DeleteButton onClick={() => deleteItem(index)}>
-                                                        <FaTrash size={16} color="#FF2115" />
-                                                    </DeleteButton>
-                                                </TableCell>
-                                            </tr>
-                                            );
-                                        })}
-                                    </tbody>
-                                </Table>
-                                )}
-                            </div>
-                        </ListSection>
-
-                        <ActionButton
-                            style={{ width: "35%", padding: "14px", fontSize: "14px" }}
-                            onClick={updateMaterialLotAdjustment}
-                            disabled={isUpdateLoading || !lotAdjustmentId}
-                        >
-                            {isUpdateLoading ? (
-                                <ClipLoader color="#ffffff" size={20} />
-                            ) : (
-                                t('inventory.approve')
+                                            </td>
+                                            <td className={styles.num}>
+                                                <span style={{ color: stockTakeStatusColor[status], fontWeight: 700 }}>
+                                                    {variance > 0 ? `+${variance}` : variance}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span className={styles.statusPill} style={{ '--pill': stockTakeStatusColor[status] }}>
+                                                    {resolveLabel(varianceStatusLabelKey, status, t)}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <button type="button" className={styles.deleteBtn} onClick={() => deleteItem(index)} aria-label={`${t('inventory.delete')} ${item.locationId}`}>
+                                                    <FaTrash size={14} />
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
                             )}
-                        </ActionButton>
+                        </div>
+
+                        <div className={styles.footer}>
+                            <button
+                                type="button"
+                                className={styles.primary}
+                                onClick={updateMaterialLotAdjustment}
+                                disabled={isUpdateLoading || !lotAdjustmentId}
+                            >
+                                {isUpdateLoading ? (
+                                    <ClipLoader color="#ffffff" size={20} />
+                                ) : (
+                                    t('inventory.approve')
+                                )}
+                            </button>
+                        </div>
                         </>
                     )}
                     </>
                 )}
-            </ListSection>
+            </section>
 
             {/* Delete Confirmation Modal */}
             {showDeleteModal && (
@@ -717,7 +663,7 @@ const RequestLotAdjustment = () => {
                     </div>
                 </div>
             )}
-        </ContentContainer>
+        </div>
     );
 };
 

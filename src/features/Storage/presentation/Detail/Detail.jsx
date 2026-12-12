@@ -18,11 +18,11 @@ import { cellStatusLabelKey, resolveLabel } from '../../../../common/i18n/labels
 import styles from './Detail.module.scss';
 
 const STATUS_COLORS = {
-    'Đang chứa hàng': '#0089D7',
-    'Đã đầy': '#00294D',
+    'Đang chứa hàng': 'var(--cell-in-use)',
+    'Đã đầy': 'var(--cell-full)',
 };
 
-const getStatusColor = (status) => STATUS_COLORS[status] || '#98989b';
+const getStatusColor = (status) => STATUS_COLORS[status] || 'var(--status-neutral)';
 
 const Detail = ({ data, activeTab }) => {
     const { t, lang } = useTranslation();
@@ -190,7 +190,7 @@ const Detail = ({ data, activeTab }) => {
                         <span className={styles.infoValue}>{details?.length}m x {details?.width}m x {details?.height}m</span>
 
                         <span className={styles.infoLabel}>{t('storage.conditionLabel')}</span>
-                        <span className={styles.statusTag} style={{ backgroundColor: getStatusColor(details?.status) }}>
+                        <span className={styles.statusTag} style={{ '--tag': getStatusColor(details?.status) }}>
                             {resolveLabel(cellStatusLabelKey, details?.status, t)}
                         </span>
 

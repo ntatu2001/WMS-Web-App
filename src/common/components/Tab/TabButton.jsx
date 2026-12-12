@@ -4,12 +4,15 @@ import styles from './Tab.module.scss';
 
 const TabButton = ({ children, active, className = "", ...props }) => {
     return (
-      <div
+      <button
+        type="button"
+        role="tab"
+        aria-selected={!!active}
         className={clsx(styles.tabButton, active ? styles.tabButton_active : styles.tabButton_inactive, className)}
         {...props}
       >
         {children}
-      </div>
+      </button>
     );
   };
   

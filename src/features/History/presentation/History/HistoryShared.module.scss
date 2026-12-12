@@ -1,0 +1,360 @@
+// Dùng chung cho ba tab lịch sử: bộ lọc + danh sách lô bên trái, chi tiết bên phải
+.layout {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+    padding: 4px 0 24px;
+
+    @media (max-width: 1100px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.panel {
+    min-width: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-top: 2px solid var(--rule-strong);
+    border-radius: var(--radius-control);
+}
+
+.panelHead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 14px 16px;
+}
+
+.panelTitle {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.3;
+    font-weight: 700;
+}
+
+.headActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+// Bộ lọc
+.filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 0 16px 16px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.fieldWide {
+    grid-column: 1 / -1;
+}
+
+// Tablet: bộ lọc xếp thành hàng ngang để panel không quá dài
+@media (max-width: 1100px) {
+    .filters {
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    }
+
+    .fieldWide {
+        grid-column: auto;
+    }
+}
+
+.label {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.searchBox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--control-h);
+    padding: 0 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+
+    &:focus-within {
+        outline: 2px solid var(--color-teal-dark);
+        outline-offset: -1px;
+    }
+
+    input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--color-text);
+        font-size: 14px;
+    }
+}
+
+.primary {
+    grid-column: 1 / -1;
+    min-height: var(--control-h);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--control-solid-bg);
+    color: var(--control-solid-fg);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        background: var(--control-solid-bg-hover);
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: default;
+    }
+}
+
+// Danh sách lô: mỗi lô là một hàng kẻ
+.listHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface-2);
+}
+
+.listTitle {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.count {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.listScroll {
+    max-height: calc(100vh - 480px);
+    min-height: 160px;
+    overflow-y: auto;
+
+    @media (max-width: 1100px) {
+        max-height: 320px;
+    }
+}
+
+.lotRow {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    padding: 12px 16px 12px 13px;
+    border: 0;
+    border-bottom: 1px solid var(--color-border);
+    border-left: 3px solid transparent;
+    background: transparent;
+    color: var(--color-text);
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+        background: var(--color-accent-soft);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--color-teal-dark);
+        outline-offset: -2px;
+    }
+}
+
+.selected {
+    border-left-color: var(--color-teal-dark);
+    background: var(--color-accent-soft);
+}
+
+.lotTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.lotCode {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.lotMeta {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.emptyState {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 160px;
+    padding: 0 16px;
+    color: var(--color-text-muted);
+    text-align: center;
+    font-size: 13px;
+}
+
+// Chi tiết
+.emptyDetail {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 320px;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    text-align: center;
+    font-size: 14px;
+}
+
+.facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    overflow: hidden;
+    border-top: 1px solid var(--color-border);
+
+    @media (max-width: 1280px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    > div {
+        min-height: 60px;
+        padding: 10px 16px;
+        margin: 0 -1px -1px 0;
+        border-right: 1px solid var(--color-border);
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    dt {
+        color: var(--color-text-muted);
+        font-size: 13px;
+    }
+
+    dd {
+        display: flex;
+        align-items: center;
+        margin: 2px 0 0;
+        min-height: 22px;
+        font-size: 15px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+}
+
+.tableScroll {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--rule-strong);
+        background: var(--color-surface-2);
+        color: var(--color-text-muted);
+        font-size: 13px;
+        font-weight: 600;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--color-border);
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    tbody tr:hover {
+        background: var(--color-accent-soft);
+    }
+}
+
+.colNo {
+    width: 52px;
+    color: var(--color-text-muted);
+    text-align: center !important;
+}
+
+.num {
+    text-align: right !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.center {
+    display: flex;
+    justify-content: center;
+    padding: 40px 0;
+}
+
+// Trạng thái: chấm màu + chữ trung tính, không phụ thuộc riêng vào màu
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface-2);
+    color: var(--color-text);
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    &::before {
+        content: '';
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--tag);
+    }
+}
+
+.pdfBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        background: var(--color-accent-soft);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+}

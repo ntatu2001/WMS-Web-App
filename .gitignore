@@ -33,3 +33,10 @@ yarn-error.log*
 
 # graphify knowledge graph output
 graphify-out/
+
+# Impeccable skill (installed tooling, local review output) and local Claude settings
+.claude/skills/impeccable/
+.claude/agents/impeccable-*.md
+.claude/settings.local.json
+.impeccable/review/
+.impeccable/hook.cache.json

@@ -38,3 +38,10 @@ export function mergeChartOptions(base = {}, patch = {}) {
   }
   return out;
 }
+
+/** Màu cột nhập/xuất theo giao diện: cùng họ teal/navy với phần còn lại của app. */
+export function chartSeriesColors(resolvedTheme = 'light') {
+  return resolvedTheme === 'dark'
+    ? { receipt: '#2a9aa6', issue: '#7fa9b5' }
+    : { receipt: '#1a6f7a', issue: '#14414f' };
+}

@@ -7,7 +7,7 @@
     padding: 16px;
     background-color: v.$color-surface;
     border: 1px solid v.$color-border;
-    border-radius: v.$radius-md;
+    border-radius: var(--radius-control);
     box-shadow: v.$shadow-lg;
     position: fixed !important;
     transform: none !important; // Override Popper transform nếu cần
@@ -60,6 +60,17 @@
 }
 
 .statusValue {
-    text-align: right;
-    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    font-weight: 600;
+
+    &::before {
+        content: '';
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--tag);
+    }
 }
