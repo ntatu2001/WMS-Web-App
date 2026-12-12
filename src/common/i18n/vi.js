@@ -871,6 +871,7 @@ export default {
     thisWeek: 'Tuần này',
     thisMonth: 'Tháng này',
     thisYear: 'Năm nay',
+    period: 'Khoảng thời gian',
     cardReceipt: 'Nhập kho',
     cardIssue: 'Xuất kho',
     cardStockTake: 'Kiểm kê',

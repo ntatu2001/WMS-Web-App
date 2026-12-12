@@ -7,7 +7,8 @@ $gradient: linear-gradient(135deg, v.$color-teal-dark, v.$color-navy-deep);
 .fab {
     position: fixed;
     right: 20px;
-    bottom: 20px;
+    top: var(--fab-top, auto);
+    bottom: var(--fab-bottom, 20px);
     z-index: 30;
     width: 56px;
     height: 56px;

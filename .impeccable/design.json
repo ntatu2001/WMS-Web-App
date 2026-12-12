@@ -1,0 +1,407 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T16:28:22+00:00",
+  "title": "Design System: Trường Nguyên WMS",
+  "extensions": {
+    "colorMeta": {
+      "navy-ink": {
+        "role": "neutral",
+        "displayName": "Navy Ink",
+        "canonical": "#0a1830",
+        "tonalRamp": [
+          "oklch(15% 0.030 262)",
+          "oklch(25% 0.044 262)",
+          "oklch(36% 0.055 262)",
+          "oklch(48% 0.055 262)",
+          "oklch(60% 0.055 262)",
+          "oklch(72% 0.055 262)",
+          "oklch(84% 0.044 262)",
+          "oklch(95% 0.030 262)"
+        ]
+      },
+      "slip-ground": {
+        "role": "neutral",
+        "displayName": "Slip Ground",
+        "canonical": "#e9eff1",
+        "tonalRamp": [
+          "oklch(15% 0.007 215)",
+          "oklch(25% 0.010 215)",
+          "oklch(36% 0.012 215)",
+          "oklch(48% 0.012 215)",
+          "oklch(60% 0.012 215)",
+          "oklch(72% 0.012 215)",
+          "oklch(84% 0.010 215)",
+          "oklch(95% 0.007 215)"
+        ]
+      },
+      "slip-paper": {
+        "role": "neutral",
+        "displayName": "Slip Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.002 215)",
+          "oklch(25% 0.003 215)",
+          "oklch(36% 0.004 215)",
+          "oklch(48% 0.004 215)",
+          "oklch(60% 0.004 215)",
+          "oklch(72% 0.004 215)",
+          "oklch(84% 0.003 215)",
+          "oklch(95% 0.002 215)"
+        ]
+      },
+      "inset-paper": {
+        "role": "neutral",
+        "displayName": "Inset Paper",
+        "canonical": "#f2f6f7",
+        "tonalRamp": [
+          "oklch(15% 0.004 215)",
+          "oklch(25% 0.006 215)",
+          "oklch(36% 0.008 215)",
+          "oklch(48% 0.008 215)",
+          "oklch(60% 0.008 215)",
+          "oklch(72% 0.008 215)",
+          "oklch(84% 0.006 215)",
+          "oklch(95% 0.004 215)"
+        ]
+      },
+      "ruled-line": {
+        "role": "neutral",
+        "displayName": "Ruled Line",
+        "canonical": "#c3d0d4",
+        "tonalRamp": [
+          "oklch(15% 0.011 215)",
+          "oklch(25% 0.016 215)",
+          "oklch(36% 0.020 215)",
+          "oklch(48% 0.020 215)",
+          "oklch(60% 0.020 215)",
+          "oklch(72% 0.020 215)",
+          "oklch(84% 0.016 215)",
+          "oklch(95% 0.011 215)"
+        ]
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#4f6168",
+        "tonalRamp": [
+          "oklch(15% 0.014 220)",
+          "oklch(25% 0.020 220)",
+          "oklch(36% 0.025 220)",
+          "oklch(48% 0.025 220)",
+          "oklch(60% 0.025 220)",
+          "oklch(72% 0.025 220)",
+          "oklch(84% 0.020 220)",
+          "oklch(95% 0.014 220)"
+        ]
+      },
+      "action-teal": {
+        "role": "primary",
+        "displayName": "Action Teal",
+        "canonical": "#1a6f7a",
+        "tonalRamp": [
+          "oklch(15% 0.044 207)",
+          "oklch(25% 0.064 207)",
+          "oklch(36% 0.080 207)",
+          "oklch(48% 0.080 207)",
+          "oklch(60% 0.080 207)",
+          "oklch(72% 0.080 207)",
+          "oklch(84% 0.064 207)",
+          "oklch(95% 0.044 207)"
+        ]
+      },
+      "action-teal-deep": {
+        "role": "primary",
+        "displayName": "Action Teal Deep",
+        "canonical": "#135560",
+        "tonalRamp": [
+          "oklch(15% 0.036 210)",
+          "oklch(25% 0.052 210)",
+          "oklch(36% 0.065 210)",
+          "oklch(48% 0.065 210)",
+          "oklch(60% 0.065 210)",
+          "oklch(72% 0.065 210)",
+          "oklch(84% 0.052 210)",
+          "oklch(95% 0.036 210)"
+        ]
+      },
+      "bright-teal": {
+        "role": "primary",
+        "displayName": "Bright Teal",
+        "canonical": "#2dd4bf",
+        "tonalRamp": [
+          "oklch(15% 0.072 182)",
+          "oklch(25% 0.104 182)",
+          "oklch(36% 0.130 182)",
+          "oklch(48% 0.130 182)",
+          "oklch(60% 0.130 182)",
+          "oklch(72% 0.130 182)",
+          "oklch(84% 0.104 182)",
+          "oklch(95% 0.072 182)"
+        ]
+      },
+      "rail-teal": {
+        "role": "neutral",
+        "displayName": "Rail Teal",
+        "canonical": "#0c2f3a",
+        "tonalRamp": [
+          "oklch(15% 0.025 222)",
+          "oklch(25% 0.036 222)",
+          "oklch(36% 0.045 222)",
+          "oklch(48% 0.045 222)",
+          "oklch(60% 0.045 222)",
+          "oklch(72% 0.045 222)",
+          "oklch(84% 0.036 222)",
+          "oklch(95% 0.025 222)"
+        ]
+      },
+      "rail-text": {
+        "role": "neutral",
+        "displayName": "Rail Text",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.002 215)",
+          "oklch(25% 0.003 215)",
+          "oklch(36% 0.004 215)",
+          "oklch(48% 0.004 215)",
+          "oklch(60% 0.004 215)",
+          "oklch(72% 0.004 215)",
+          "oklch(84% 0.003 215)",
+          "oklch(95% 0.002 215)"
+        ]
+      },
+      "error-red": {
+        "role": "status",
+        "displayName": "Error Red",
+        "canonical": "#f03b28",
+        "tonalRamp": [
+          "oklch(15% 0.116 30)",
+          "oklch(25% 0.168 30)",
+          "oklch(36% 0.210 30)",
+          "oklch(48% 0.210 30)",
+          "oklch(60% 0.210 30)",
+          "oklch(72% 0.210 30)",
+          "oklch(84% 0.168 30)",
+          "oklch(95% 0.116 30)"
+        ]
+      },
+      "success-green": {
+        "role": "status",
+        "displayName": "Success Green",
+        "canonical": "#149117",
+        "tonalRamp": [
+          "oklch(15% 0.094 143)",
+          "oklch(25% 0.136 143)",
+          "oklch(36% 0.170 143)",
+          "oklch(48% 0.170 143)",
+          "oklch(60% 0.170 143)",
+          "oklch(72% 0.170 143)",
+          "oklch(84% 0.136 143)",
+          "oklch(95% 0.094 143)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Slip title, once per sheet."
+      },
+      "total": {
+        "displayName": "Total",
+        "purpose": "Line count and total quantity."
+      },
+      "value": {
+        "displayName": "Value",
+        "purpose": "Header-cell values and primary button."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Table cells, inputs, banners."
+      },
+      "nav": {
+        "displayName": "Nav",
+        "purpose": "Sidebar items and tabs."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels and column headers."
+      }
+    },
+    "shadows": [
+      {
+        "name": "drawer",
+        "value": "0 0 24px rgba(0, 0, 0, 0.35)",
+        "purpose": "Mobile off-canvas sidebar."
+      },
+      {
+        "name": "tooltip",
+        "value": "0 8px 20px rgba(0, 0, 0, 0.35)",
+        "purpose": "Collapsed rail tooltip."
+      },
+      {
+        "name": "flyout",
+        "value": "0 20px 45px rgba(0, 0, 0, 0.45)",
+        "purpose": "Settings submenu."
+      }
+    ],
+    "motion": [
+      {
+        "name": "hover",
+        "value": "0.15s ease",
+        "purpose": "Nav and settings hover color."
+      },
+      {
+        "name": "rail",
+        "value": "0.22s ease",
+        "purpose": "Sidebar collapse and drawer slide."
+      },
+      {
+        "name": "flyout-in",
+        "value": "0.15s ease-out",
+        "purpose": "Settings flyout fade and rise."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "tablet",
+        "value": "768px"
+      },
+      {
+        "name": "slip-two-up",
+        "value": "900px"
+      },
+      {
+        "name": "desktop",
+        "value": "1024px"
+      },
+      {
+        "name": "slip-compact",
+        "value": "1100px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "description": "The one filled action of a sheet.",
+      "html": "<button class=\"ds-primary\">Tạo phiếu nhập kho</button>",
+      "css": ".ds-primary{font-family:var(--font-ui,'Be Vietnam Pro',system-ui,sans-serif);min-height:52px;padding:0 36px;border:0;border-radius:6px;background:var(--control-solid-bg,#1a6f7a);color:#fff;font-size:16px;font-weight:600;cursor:pointer}.ds-primary:hover,.ds-primary:active{background:var(--control-solid-bg-hover,#135560)}.ds-primary:focus-visible{ outline:2px solid #1a6f7a; outline-offset:2px;}",
+      "refersTo": "button-primary"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "description": "File and row actions.",
+      "html": "<button class=\"ds-secondary\">+ Thêm dòng sản phẩm</button>",
+      "css": ".ds-secondary{font-family:var(--font-ui,'Be Vietnam Pro',system-ui,sans-serif);display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--color-border,#c3d0d4);border-radius:6px;background:var(--color-surface,#fff);color:var(--color-text,#0a1830);font-size:14px;font-weight:600;cursor:pointer}.ds-secondary:hover,.ds-secondary:active{background:var(--color-accent-soft,rgba(45,212,191,.12));border-color:var(--color-teal-dark,#1a6f7a)}.ds-secondary:focus-visible{ outline:2px solid #1a6f7a; outline-offset:2px;}",
+      "refersTo": "button-secondary"
+    },
+    {
+      "name": "Header Cell",
+      "kind": "input",
+      "description": "A ruled form cell whose border frames the control.",
+      "html": "<label class=\"ds-cell\"><span class=\"ds-cell-label\">Nhà cung cấp</span><input class=\"ds-cell-input\" value=\"Công ty Hóa chất Miền Nam\"></label>",
+      "css": ".ds-cell{font-family:var(--font-ui,'Be Vietnam Pro',system-ui,sans-serif);display:block;min-height:76px;padding:10px 12px 6px;background:var(--color-surface,#fff);border:1px solid var(--color-border,#c3d0d4)}.ds-cell:focus-within{background:linear-gradient(rgba(45,212,191,.12),rgba(45,212,191,.12)),var(--color-surface,#fff);outline:2px solid #1a6f7a;outline-offset:-2px}.ds-cell-label{display:block;padding-left:12px;color:var(--color-text-muted,#4f6168);font-size:13px}.ds-cell-label::after{content:' *';color:var(--status-error,#f03b28)}.ds-cell-input{width:100%;min-height:44px;padding-left:12px;border:0;outline:0;background:transparent;color:var(--color-text,#0a1830);font:500 16px var(--font-ui,sans-serif)}",
+      "refersTo": "header-cell"
+    },
+    {
+      "name": "Quantity Input",
+      "kind": "input",
+      "description": "Right-aligned bold quantity on a line.",
+      "html": "<input class=\"ds-qty\" type=\"number\" value=\"200\">",
+      "css": ".ds-qty{font-family:var(--font-ui,'Be Vietnam Pro',system-ui,sans-serif);width:140px;height:44px;padding:0 8px;border:1px solid var(--color-border,#c3d0d4);border-radius:6px;background:var(--color-surface,#fff);color:var(--color-text,#0a1830);text-align:right;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}.ds-qty:focus,.ds-qty:focus-visible{outline:0;border-color:#1a6f7a;box-shadow:0 0 0 2px rgba(45,212,191,.12)}",
+      "refersTo": "input"
+    },
+    {
+      "name": "Sidebar Item",
+      "kind": "nav",
+      "description": "Rail navigation, active and inactive.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-item ds-item-active\" href=\"#\">Nhập kho</a><a class=\"ds-item\" href=\"#\">Xuất kho</a></nav>",
+      "css": ".ds-rail{font-family:var(--font-ui,'Be Vietnam Pro',system-ui,sans-serif);width:224px;padding:8px 0;background:var(--sidebar-bg,#0c2f3a)}.ds-item{display:flex;align-items:center;min-height:44px;margin:0 12px 2px;padding:0 12px;border-radius:6px;color:rgba(255,255,255,.85);font-size:15px;font-weight:500;text-decoration:none}.ds-item:hover,.ds-item:active{background:rgba(255,255,255,.1)}.ds-item-active,.ds-item-active:hover{background:#1a6f7a;color:#fff;font-weight:600}.ds-item:focus-visible{ outline:2px solid #1a6f7a; outline-offset:2px;}",
+      "refersTo": "nav-item"
+    },
+    {
+      "name": "Underline Tabs",
+      "kind": "nav",
+      "description": "Section switcher above the sheet.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab ds-tab-active\">Tạo phiếu nhập kho</button><button class=\"ds-tab\">Quản lý nhập kho</button></div>",
+      "css": ".ds-tabs{display:flex;gap:4px;border-bottom:1px solid var(--color-border,#c3d0d4)}.ds-tab{font-family:var(--font-ui,'Be Vietnam Pro',system-ui,sans-serif);min-height:44px;padding:0 16px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--color-text-muted,#4f6168);font-size:15px;cursor:pointer}.ds-tab:hover,.ds-tab:active{color:var(--color-text,#0a1830);background:rgba(45,212,191,.12)}.ds-tab-active{border-bottom-color:#1a6f7a;color:var(--color-text,#0a1830);font-weight:600}.ds-tab:focus-visible{ outline:2px solid #1a6f7a; outline-offset:2px;}",
+      "refersTo": "tab"
+    },
+    {
+      "name": "Slip Summary Bar",
+      "kind": "custom",
+      "description": "Sticky totals and primary action at the foot of the slip.",
+      "html": "<div class=\"ds-summary\"><span class=\"ds-stat\">Số dòng: <strong>3</strong></span><span class=\"ds-stat\">Tổng SL: <strong>245</strong></span><button class=\"ds-summary-go\">Tạo phiếu nhập kho</button></div>",
+      "css": ".ds-summary{font-family:var(--font-ui,'Be Vietnam Pro',system-ui,sans-serif);display:flex;flex-wrap:wrap;align-items:center;gap:12px 40px;padding:12px 24px;border-top:2px solid var(--rule-strong,#0a1830);background:var(--color-surface,#fff)}.ds-stat{color:var(--color-text-muted,#4f6168);font-size:14px}.ds-stat strong{color:var(--color-text,#0a1830);font-size:23px;font-weight:700;font-variant-numeric:tabular-nums}.ds-summary-go{margin-left:auto;min-height:52px;padding:0 36px;border:0;border-radius:6px;background:#1a6f7a;color:#fff;font:600 16px var(--font-ui,sans-serif);cursor:pointer}.ds-summary-go:hover,.ds-summary-go:active{background:#135560}.ds-summary-go:focus-visible{ outline:2px solid #1a6f7a; outline-offset:2px;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Receipt Slip",
+    "overview": "The screen is the warehouse receipt slip itself, filled in place. One white sheet sits on a cool grey-teal ground. Its header is a grid of ruled cells, its lines are a ruled table, and its sections are separated by heavy navy rules, the way a printed form is. A dark teal rail holds navigation. It rejects the stack of floating white cards.\n\nThis is an operating tool for staff typing a few lines on a desktop or tablet. Density is moderate and even: controls are comfortable to hit, but the whole slip and its running total stay in view without needless scrolling.\n\n**Scope and status.** This world is applied so far only to the app shell (sidebar, tab bar, main layout) and the Create Goods Receipt screen, and it is pending the user's approval. Other screens still use the old look. They share the color tokens and font, so they have partly shifted, but they have not been redesigned. The user has confirmed keeping the Trường Nguyên logo and the navy and teal identity.",
+    "keyCharacteristics": [
+      "One sheet per task, ruled into cells and rows.",
+      "Two rule weights: strong rules between sections, hairlines between cells and rows.",
+      "Teal marks action and selection only.",
+      "Flat surfaces; shadow is reserved for things that float above the page.",
+      "Be Vietnam Pro with tabular figures throughout.",
+      "Light and dark themes, Vietnamese and English."
+    ],
+    "rules": [
+      {
+        "name": "The Teal Means Action Rule",
+        "body": "Teal appears only where something can be done or is currently selected. It never decorates headings, borders of static content, or figures.",
+        "section": "colors"
+      },
+      {
+        "name": "The Token Only Rule",
+        "body": "Colors come from the CSS variables in `tokens.css`, so that both themes follow. No hardcoded surface or text colors in screen styles.",
+        "section": "colors"
+      },
+      {
+        "name": "The Figures Line Up Rule",
+        "body": "Quantities are right-aligned with tabular figures, and totals are the largest numbers on the sheet.",
+        "section": "typography"
+      },
+      {
+        "name": "The Total Stays Visible Rule",
+        "body": "The running total and the primary action stick to the bottom of the viewport.",
+        "section": "layout"
+      },
+      {
+        "name": "The Narrow Screen Folds Rule",
+        "body": "Narrow widths move secondary data under its parent field; they do not drop it or truncate the name.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Sheet Rule",
+        "body": "If it is part of the document, it is ruled, not lifted.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Two Weights Rule",
+        "body": "A 2px strong rule (navy in light, `#587a83` in dark) closes each section of the slip: title, header grid, and the top of the summary bar. Everything within a section is divided by 1px hairlines.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** put a document-entry task on one sheet, divided by rules.",
+      "**Do** use the 2px strong rule between sections and 1px hairlines within them.",
+      "**Do** keep controls at 44px and the primary action at 52px for tablet use.",
+      "**Do** keep Action Teal for actions, selection and focus.",
+      "**Do** check both themes and both languages; labels run longer in one than the other.",
+      "**Do** keep the Trường Nguyên logo and the navy and teal identity."
+    ],
+    "donts": [
+      "**Don't** split one document into a stack of floating white cards.",
+      "**Don't** add shadows to the sheet or anything inside it.",
+      "**Don't** box a header-cell control; the cell border already frames it.",
+      "**Don't** change routes, tabs, role gating or the business flow as part of restyling.",
+      "**Don't** spread layouts so thin that a few lines of data force scrolling."
+    ]
+  }
+}

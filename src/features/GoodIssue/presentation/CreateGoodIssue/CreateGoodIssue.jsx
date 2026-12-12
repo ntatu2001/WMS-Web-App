@@ -1,21 +1,8 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { FaTrash } from 'react-icons/fa';
-import { AiOutlinePlus, AiOutlineUpload, AiOutlineDownload } from 'react-icons/ai';
-import SectionTitle from '../../../../common/components/Text/SectionTitle.jsx';
-import Table from '../../../../common/components/Table/Table.jsx';
-import TableHeader from '../../../../common/components/Table/TableHeader.jsx';
-import TableCell from '../../../../common/components/Table/TableCell.jsx';
+import { AiOutlinePlus, AiOutlineUpload, AiOutlineDownload, AiOutlineDelete } from 'react-icons/ai';
 import SelectContainer from '../../../../common/components/Selection/SelectContainer.jsx';
 import Select from '../../../../common/components/Selection/Select.jsx';
-import FormGroup from '../../../../common/components/FormGroup/FormGroup.jsx';
-import ActionButton from '../../../../common/components/Button/ActionButton/ActionButton.jsx';
-import ContentContainer from '../../../../common/components/ContentContainer/ContentContainer.jsx';
 import DateInput from '../../../../common/components/DateInput/DateInput.jsx';
-import Label from '../../../../common/components/Label/Label.jsx';
-import FormSection from '../../../../common/components/Section/FormSection.jsx';
-import ListSection from '../../../../common/components/Section/ListSection.jsx';
-import DeleteButton from '../../../../common/components/Button/DeleteButton/DeleteButton.jsx';
-import Tag from '../../../../common/components/Tag/Tag.jsx';
 import inventoryIssueApi from '../../../../api/inventoryIssueApi.js';
 import wareHouseApi from '../../../../api/wareHouseApi.js';
 import customerApi from '../../../../api/customerApi.js';
@@ -28,7 +15,9 @@ import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { ClipLoader } from 'react-spinners';
 import useTranslation from '../../../../common/hooks/useTranslation';
-import useMediaQuery from '../../../../common/hooks/useMediaQuery';
+import SlipField from '../../../../common/components/SlipSheet/SlipField.jsx';
+import { cellSelectStyle, selectParts, wrapValue } from '../../../../common/components/SlipSheet/slipSelectProps.js';
+import styles from '../../../../common/components/SlipSheet/SlipSheet.module.scss';
 
 let rowIdCounter = 0;
 const createEmptyRow = () => ({
@@ -42,13 +31,8 @@ const createEmptyRow = () => ({
   requestedQuantity: '',
 });
 
-const errorTextStyle = { color: 'var(--status-error)', fontSize: '12px', marginTop: '4px' };
-
 const CreateGoodIssue = () => {
   const { t } = useTranslation();
-  // Stack the form + product-list columns vertically on tablet/mobile
-  // (includes iPad Pro portrait at 1024px).
-  const stackSections = useMediaQuery('(max-width: 1024px)');
   const [isLoading, setIsLoading] = useState(true);
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedWarehouse, setSelectedWarehouse] = useState(null);
@@ -476,281 +460,244 @@ const CreateGoodIssue = () => {
     }
   };
 
+  if (isLoading) {
+    return (
+      <div className={styles.loading}>
+        <ClipLoader color="var(--color-teal-dark)" loading={isLoading} size={50} />
+      </div>
+    );
+  }
+
   return (
-    <ContentContainer style={{ display: "block" }}>
-      {isLoading ? (
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-          <ClipLoader color="var(--color-teal)" loading={isLoading} size={50} />
+    <div className={styles.sheet}>
+      <div className={styles.top}>
+        <h1 className={styles.title}>{t('issue.slipTitle')}</h1>
+        <div className={styles.actions}>
+          <button type="button" className={styles.button} disabled={importing} onClick={() => fileInputRef.current?.click()}>
+            <AiOutlineUpload size={16} /> {importing ? t('issue.importExcelReading') : t('issue.importExcel')}
+          </button>
+          <button type="button" className={styles.button} onClick={downloadTemplate}>
+            <AiOutlineDownload size={16} /> {t('issue.downloadTemplate')}
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".xlsx,.xls"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (f) handleImportFile(f);
+            }}
+          />
         </div>
-      ) : (
-        <>
-          <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-            <ActionButton
-              variant="secondary"
-              disabled={importing}
-              onClick={() => fileInputRef.current?.click()}
-              style={{ width: 'auto', margin: 0, padding: '10px 16px', fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-            >
-              <AiOutlineUpload size={16} /> {importing ? t('issue.importExcelReading') : t('issue.importExcel')}
-            </ActionButton>
-            <ActionButton
-              variant="secondary"
-              onClick={downloadTemplate}
-              style={{ width: 'auto', margin: 0, padding: '10px 16px', fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-            >
-              <AiOutlineDownload size={16} /> {t('issue.downloadTemplate')}
-            </ActionButton>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".xlsx,.xls"
-              style={{ display: 'none' }}
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                e.target.value = '';
-                if (f) handleImportFile(f);
-              }}
-            />
-          </div>
+      </div>
 
-          {importErrors && (
-            <div style={{
-              border: '1px solid var(--status-error)', background: 'var(--color-surface-2)', color: 'var(--status-error)',
-              borderRadius: 8, padding: '12px 16px', marginBottom: 16, fontSize: 13,
-            }}>
-              <strong>{t('issue.importErrorTitle')}</strong>
-              <ul style={{ margin: '8px 0 0', paddingLeft: 20 }}>
-                {importErrors.map((msg, i) => <li key={i}>{msg}</li>)}
-              </ul>
-            </div>
-          )}
+      {importErrors && (
+        <div className={`${styles.banner} ${styles.bannerError}`} role="alert">
+          <strong>{t('issue.importErrorTitle')}</strong>
+          <ul>
+            {importErrors.map((msg, i) => <li key={i}>{msg}</li>)}
+          </ul>
+        </div>
+      )}
 
-          {importNotice && (
-            <div style={{
-              border: '1px solid var(--status-success)', background: 'var(--color-surface-2)', color: 'var(--status-success)',
-              borderRadius: 8, padding: '12px 16px', marginBottom: 16, fontSize: 13,
-            }}>
-              {importNotice}
-            </div>
-          )}
+      {importNotice && (
+        <div className={`${styles.banner} ${styles.bannerSuccess}`} role="status">{importNotice}</div>
+      )}
 
-          <div style={{ display: "flex", flexDirection: stackSections ? "column" : "row", gap: stackSections ? 20 : 0 }}>
-            <FormSection style={stackSections ? { width: "100%", marginRight: 0 } : undefined}>
-              <SectionTitle>{t('issue.slipTitle')}</SectionTitle>
+      <div className={styles.fields}>
+        <SlipField label={t('issue.warehouse')} error={fieldErrors.warehouse}>
+          <Select
+            value={selectedWarehouse}
+            onChange={(e) => setSelectedWarehouse(e.target.value)}
+            placeholder={t('issue.selectWarehouseType')}
+            style={cellSelectStyle}
+            components={selectParts}
+          >
+            {uniqueWarehouseNames.map((warehouseName, index) => (
+              <option key={`warehouse-${index}`} value={warehouseName}>
+                {warehouseName}
+              </option>
+            ))}
+          </Select>
+        </SlipField>
+        <SlipField label={t('issue.warehouseCode')} error={fieldErrors.zone}>
+          <Select
+            value={selectedZone}
+            onChange={(e) => setSelectedZone(e.target.value)}
+            placeholder={t('issue.selectWarehouseCode')}
+            style={cellSelectStyle}
+            components={selectParts}
+          >
+            {wareHouses
+              .filter((warehouse) => warehouse.warehouseName === selectedWarehouse)
+              .map((warehouse, index) => (
+                <option key={`wareHouseId-${index}`} value={warehouse.warehouseId}>
+                  {warehouse.warehouseId}
+                </option>
+              ))}
+          </Select>
+        </SlipField>
+        <SlipField label={t('issue.issueDate')} error={fieldErrors.date} className={styles.fieldDate}>
+          <DateInput selectedDate={selectedDate} onChange={setSelectedDate} />
+        </SlipField>
+        <SlipField label={t('issue.customer')} error={fieldErrors.customer} className={styles.fieldWide}>
+          <Select
+            value={selectedCustomer}
+            onChange={(e) => setSelectedCustomer(e.target.value)}
+            placeholder={t('issue.selectCustomer')}
+            style={cellSelectStyle}
+            components={selectParts}
+          >
+            {customers.map((customer, index) => (
+              <option key={`customer-${index}`} value={customer.customerName}>
+                {customer.customerName}
+              </option>
+            ))}
+          </Select>
+        </SlipField>
+        <SlipField label={t('issue.employee')} error={fieldErrors.person} className={styles.fieldWide}>
+          <Select
+            value={selectedPerson}
+            onChange={(e) => setSelectedPerson(e.target.value)}
+            placeholder={t('issue.selectEmployee')}
+            style={cellSelectStyle}
+            components={selectParts}
+          >
+            {people.map((person, index) => (
+              <option key={`person-${index}`} value={person.employeeName}>
+                {person.employeeName}
+              </option>
+            ))}
+          </Select>
+        </SlipField>
+      </div>
 
-              <FormGroup>
-                <Label required>{t('issue.warehouse')}</Label>
-                <SelectContainer>
-                  <Select
-                    value={selectedWarehouse}
-                    onChange={(e) => setSelectedWarehouse(e.target.value)}
-                    placeholder={t('issue.selectWarehouseType')}
-                  >
-                    {uniqueWarehouseNames.map((warehouseName, index) => (
-                      <option key={`warehouse-${index}`} value={warehouseName}>
-                        {warehouseName}
-                      </option>
-                    ))}
-                  </Select>
-                </SelectContainer>
-              </FormGroup>
-              {fieldErrors.warehouse && <div style={errorTextStyle}>{fieldErrors.warehouse}</div>}
+      {Object.keys(rowErrors).length > 0 && (
+        <div className={`${styles.error} ${styles.rowsError}`}>{t('issue.checkMissingRows')}</div>
+      )}
 
-              <FormGroup>
-                <Label required>{t('issue.warehouseCode')}</Label>
-                <SelectContainer>
-                  <Select
-                    value={selectedZone}
-                    onChange={(e) => setSelectedZone(e.target.value)}
-                    placeholder={t('issue.selectWarehouseCode')}
-                  >
-                    {wareHouses
-                      .filter((warehouse) => warehouse.warehouseName === selectedWarehouse)
-                      .map((warehouse, index) => (
-                        <option key={`wareHouseId-${index}`} value={warehouse.warehouseId}>
-                          {warehouse.warehouseId}
+      <div className={styles.tableScroll}>
+        <table className={styles.table} aria-label={t('issue.productListTitle')}>
+          <thead>
+            <tr>
+              <th style={{ width: 56 }}>{t('issue.colNo')}</th>
+              <th>{t('issue.colProductName')}</th>
+              <th className={styles.codeCol} style={{ width: '14%' }}>{t('issue.colProductId')}</th>
+              <th style={{ width: '27%' }}>{t('issue.colLotOrPo')}</th>
+              <th style={{ width: 64 }}>{t('issue.colUom')}</th>
+              <th className={styles.num} style={{ width: '14%' }}>{t('issue.colIssueQty')}</th>
+              <th style={{ width: 68 }} />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, index) => (
+              <tr key={row.id}>
+                <td><span className={styles.cellText}>{index + 1}</span></td>
+                <td>
+                  <SelectContainer>
+                    <Select
+                      value={row.materialName}
+                      onChange={(e) => handleMaterialNameChange(index, e.target.value)}
+                      placeholder={t('issue.phProductName')}
+                      aria-label={t('issue.colProductName')}
+                      valueStyle={wrapValue}
+                      components={selectParts}
+                      // Danh sách mở ra vẫn hiển thị "[Lot Number] Tên sản phẩm" để dễ phân
+                      // biệt, nhưng sau khi chọn xong ô đóng chỉ hiển thị tên sản phẩm cho gọn.
+                      formatOptionLabel={(option, { context }) => context === 'menu' ? option.label : option.value}
+                    >
+                      {materialOptionNames.map((opt, i) => (
+                        <option key={`material-${index}-${i}`} value={opt.name}>
+                          {opt.label}
                         </option>
                       ))}
-                  </Select>
-                </SelectContainer>
-              </FormGroup>
-              {fieldErrors.zone && <div style={errorTextStyle}>{fieldErrors.zone}</div>}
-
-              <FormGroup>
-                <Label required>{t('issue.customer')}</Label>
-                <SelectContainer>
-                  <Select
-                    value={selectedCustomer}
-                    onChange={(e) => setSelectedCustomer(e.target.value)}
-                    placeholder={t('issue.selectCustomer')}
-                  >
-                    {customers.map((customer, index) => (
-                      <option key={`customer-${index}`} value={customer.customerName}>
-                        {customer.customerName}
-                      </option>
-                    ))}
-                  </Select>
-                </SelectContainer>
-              </FormGroup>
-              {fieldErrors.customer && <div style={errorTextStyle}>{fieldErrors.customer}</div>}
-
-              <FormGroup>
-                <Label required>{t('issue.employee')}</Label>
-                <SelectContainer>
-                  <Select
-                    value={selectedPerson}
-                    onChange={(e) => setSelectedPerson(e.target.value)}
-                    placeholder={t('issue.selectEmployee')}
-                  >
-                    {people.map((person, index) => (
-                      <option key={`person-${index}`} value={person.employeeName}>
-                        {person.employeeName}
-                      </option>
-                    ))}
-                  </Select>
-                </SelectContainer>
-              </FormGroup>
-              {fieldErrors.person && <div style={errorTextStyle}>{fieldErrors.person}</div>}
-
-              <FormGroup>
-                <Label required>{t('issue.issueDate')}</Label>
-                <SelectContainer>
-                  <DateInput
-                    selectedDate={selectedDate}
-                    onChange={setSelectedDate}
+                    </Select>
+                  </SelectContainer>
+                  {row.materialId && <div className={styles.codeUnder}>{row.materialId}</div>}
+                  {rowErrors[index]?.materialName && (
+                    <div className={styles.error}>{rowErrors[index].materialName}</div>
+                  )}
+                </td>
+                <td className={styles.codeCol}>
+                  <span className={`${styles.cellText} ${row.materialId ? styles.auto : styles.autoEmpty}`}>
+                    {row.materialId || '—'}
+                  </span>
+                </td>
+                <td>
+                  <SelectContainer>
+                    <Select
+                      value={row.purchaseOrderNumber}
+                      onChange={(e) => handleLotNumberChange(index, e.target.value)}
+                      placeholder={t('issue.colLotOrPo')}
+                      aria-label={t('issue.colLotOrPo')}
+                      components={selectParts}
+                    >
+                      {row.lotNumberList.map((lotNumber, i) => (
+                        <option key={`lotNumber-${index}-${i}`} value={lotNumber}>
+                          {lotNumber}
+                        </option>
+                      ))}
+                    </Select>
+                  </SelectContainer>
+                  {rowErrors[index]?.purchaseOrderNumber && (
+                    <div className={styles.error}>{rowErrors[index].purchaseOrderNumber}</div>
+                  )}
+                </td>
+                <td>
+                  <span className={`${styles.cellText} ${row.unit ? styles.auto : styles.autoEmpty}`}>
+                    {row.unit || '—'}
+                  </span>
+                </td>
+                <td className={styles.num}>
+                  <input
+                    className={`${styles.input} ${styles.quantity}`}
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder={t('issue.phIssueQty')}
+                    aria-label={t('issue.colIssueQty')}
+                    value={row.requestedQuantity}
+                    onChange={(e) => updateRow(index, 'requestedQuantity', e.target.value)}
                   />
-                </SelectContainer>
-              </FormGroup>
-              {fieldErrors.date && <div style={errorTextStyle}>{fieldErrors.date}</div>}
-            </FormSection>
+                  {row.existingQuantity !== null && (
+                    <div className={styles.hint}>{t('issue.onHand', { qty: row.existingQuantity })}</div>
+                  )}
+                  {rowErrors[index]?.requestedQuantity && (
+                    <div className={styles.error}>{rowErrors[index].requestedQuantity}</div>
+                  )}
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    className={styles.delete}
+                    onClick={() => removeRow(index)}
+                    disabled={rows.length === 1}
+                    aria-label={t('common.delete')}
+                    title={t('common.delete')}
+                  >
+                    <AiOutlineDelete size={18} />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
-            <ListSection style={{ width: stackSections ? "100%" : "50%" }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-                <SectionTitle style={{ marginBottom: 0 }}>{t('issue.productListTitle')}</SectionTitle>
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <Tag variant="neutral">{t('issue.rows', { count: rows.length })}</Tag>
-                  <Tag variant="accent">{t('issue.totalQty', { count: totalQuantity })}</Tag>
-                </div>
-              </div>
+      <button type="button" className={`${styles.button} ${styles.addRow}`} onClick={addRow}>
+        <AiOutlinePlus size={16} /> {t('issue.addRow')}
+      </button>
 
-              {Object.keys(rowErrors).length > 0 && (
-                <div style={{ ...errorTextStyle, marginBottom: '8px' }}>
-                  {t('issue.checkMissingRows')}
-                </div>
-              )}
-
-              <div style={{ maxHeight: "400px", overflowY: "scroll" }}>
-                <Table style={{ tableLayout: "fixed", width: "100%" }}>
-                  <thead>
-                    <tr>
-                      <TableHeader style={{ width: "7%" }}>{t('issue.colNo')}</TableHeader>
-                      <TableHeader style={{ width: "27%" }}>{t('issue.colProductName')}</TableHeader>
-                      <TableHeader style={{ width: "17%" }}>{t('issue.colProductId')}</TableHeader>
-                      <TableHeader style={{ width: "10%" }}>{t('issue.colUom')}</TableHeader>
-                      <TableHeader style={{ width: "20%" }}>{t('issue.colLotOrPo')}</TableHeader>
-                      <TableHeader style={{ width: "17%" }}>{t('issue.colIssueQty')}</TableHeader>
-                      <TableHeader style={{ width: "8%" }}></TableHeader>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((row, index) => (
-                      <tr key={row.id}>
-                        <TableCell>{index + 1}</TableCell>
-                        <TableCell>
-                          <SelectContainer>
-                            <Select
-                              value={row.materialName}
-                              onChange={(e) => handleMaterialNameChange(index, e.target.value)}
-                              placeholder={t('issue.phProductName')}
-                              style={{ fontSize: "90%" }}
-                              // Danh sách mở ra vẫn hiển thị "[Lot Number] Tên sản phẩm" để dễ phân
-                              // biệt, nhưng sau khi chọn xong ô đóng chỉ hiển thị tên sản phẩm cho gọn.
-                              formatOptionLabel={(option, { context }) => context === 'menu' ? option.label : option.value}
-                            >
-                              {materialOptionNames.map((opt, i) => (
-                                <option key={`material-${index}-${i}`} value={opt.name}>
-                                  {opt.label}
-                                </option>
-                              ))}
-                            </Select>
-                          </SelectContainer>
-                          {rowErrors[index]?.materialName && (
-                            <div style={errorTextStyle}>{rowErrors[index].materialName}</div>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <span style={{ color: row.materialId ? "var(--color-text)" : "var(--color-text-muted)", fontSize: "90%" }}>
-                            {row.materialId || t('issue.phProductId')}
-                          </span>
-                        </TableCell>
-                        <TableCell>
-                          <span style={{ color: row.unit ? "var(--color-text)" : "var(--color-text-muted)", fontSize: "90%" }}>
-                            {row.unit || t('issue.colUom')}
-                          </span>
-                        </TableCell>
-                        <TableCell>
-                          <SelectContainer>
-                            <Select
-                              value={row.purchaseOrderNumber}
-                              onChange={(e) => handleLotNumberChange(index, e.target.value)}
-                              placeholder={t('issue.colLotOrPo')}
-                              style={{ fontSize: "90%" }}
-                            >
-                              {row.lotNumberList.map((lotNumber, i) => (
-                                <option key={`lotNumber-${index}-${i}`} value={lotNumber}>
-                                  {lotNumber}
-                                </option>
-                              ))}
-                            </Select>
-                          </SelectContainer>
-                          {rowErrors[index]?.purchaseOrderNumber && (
-                            <div style={errorTextStyle}>{rowErrors[index].purchaseOrderNumber}</div>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <input
-                            style={{ textAlign: "center", width: "100%", fontSize: "90%" }}
-                            type="number"
-                            min="0"
-                            step="1"
-                            placeholder={t('issue.phIssueQty')}
-                            value={row.requestedQuantity}
-                            onChange={(e) => updateRow(index, 'requestedQuantity', e.target.value)}
-                          />
-                          {row.existingQuantity !== null && (
-                            <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '4px' }}>
-                              {t('issue.onHand', { qty: row.existingQuantity })}
-                            </div>
-                          )}
-                          {rowErrors[index]?.requestedQuantity && (
-                            <div style={errorTextStyle}>{rowErrors[index].requestedQuantity}</div>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <DeleteButton onClick={() => removeRow(index)} disabled={rows.length === 1}>
-                            <FaTrash size={16} color="#FF2115" />
-                          </DeleteButton>
-                        </TableCell>
-                      </tr>
-                    ))}
-                  </tbody>
-                </Table>
-              </div>
-
-              <ActionButton variant="secondary" onClick={addRow} style={{ width: 'auto', margin: '16px 0 0', padding: '10px 16px', fontSize: '14px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                <AiOutlinePlus size={16} /> {t('issue.addRow')}
-              </ActionButton>
-            </ListSection>
-          </div>
-          <ActionButton
-            style={{ marginTop: '2rem', width: '35%', padding: '14px', fontSize: '14px' }}
-            onClick={createIssue}
-          >
-            {t('issue.submit')}
-          </ActionButton>
-        </>
-      )}
-    </ContentContainer>
+      <div className={styles.summary}>
+        <span className={styles.stat}>{t('issue.rows', { count: '' })}<strong>{rows.length}</strong></span>
+        <span className={styles.stat}>{t('issue.totalQty', { count: '' })}<strong>{totalQuantity}</strong></span>
+        <button type="button" className={styles.submit} onClick={createIssue}>
+          {t('issue.submit')}
+        </button>
+      </div>
+    </div>
   );
 };
 

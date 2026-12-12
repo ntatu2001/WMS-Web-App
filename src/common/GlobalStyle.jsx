@@ -8,7 +8,8 @@ const GlobalStyle = createGlobalStyle`
   }
 
   body {
-    font-family: 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+    font-family: var(--font-ui);
+    font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     background-color: var(--color-bg);
@@ -30,8 +31,22 @@ const GlobalStyle = createGlobalStyle`
     color: var(--color-link);
   }
 
+  button, input, select, textarea {
+    font-family: inherit;
+  }
+
   button {
     cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-teal-dark);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-teal-dark);
+    color: #fff;
   }
 `;
 

@@ -868,6 +868,7 @@ export default {
     thisWeek: 'This week',
     thisMonth: 'This month',
     thisYear: 'This year',
+    period: 'Period',
     cardReceipt: 'Goods receipt',
     cardIssue: 'Goods issue',
     cardStockTake: 'Stock take',

@@ -18,10 +18,11 @@ import ActionButton from '../../../../common/components/Button/ActionButton/Acti
 import useTranslation from '../../../../common/hooks/useTranslation';
 
 const headerActionButtonStyle = {
+  width: "auto",
+  margin: 0,
   borderRadius: "6px",
   minWidth: "220px",
   height: "44px",
-  marginTop: 0,
   padding: "0 16px",
   fontSize: "15px",
   display: "inline-flex",
@@ -123,7 +124,7 @@ const GoodReceipt = () => {
 
   return (
     <div style={{ backgroundColor: 'var(--color-bg)' }}>
-        <div style={{display: "flex", width: "100%", alignItems: "center"}}>
+        <div style={{display: "flex", width: "100%", alignItems: "center", flexWrap: "wrap", gap: 12}}>
             <HeaderContainer>
                 <HeaderItem>{t('receipt.heading')}</HeaderItem>
                 <Separator />
@@ -131,7 +132,7 @@ const GoodReceipt = () => {
             </HeaderContainer>
            
           {(activeTab === 'incomplete' || activeTab === 'viewResult') && (
-            <div style={{ display: 'flex', gap: '12px', marginLeft: 'auto', marginRight: '20px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginLeft: 'auto', marginBottom: '1.25rem' }}>
                 <ActionButton
                   active={activeTab === 'incomplete'}
                   variant={activeTab === 'incomplete' ? undefined : 'secondary'}
