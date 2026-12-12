@@ -17,14 +17,23 @@ import ReceiptDistribution from '../InCompleteReceipt/ReceiptDistribution/Receip
 import ActionButton from '../../../../common/components/Button/ActionButton/ActionButton.jsx';
 import useTranslation from '../../../../common/hooks/useTranslation';
 
+// Số thứ tự bước trong quy trình: phân bổ → xem kết quả → duyệt
+const StepBadge = ({ n }) => (
+  <span aria-hidden="true" style={{
+    display: "inline-flex", alignItems: "center", justifyContent: "center",
+    width: 20, height: 20, borderRadius: "50%", fontSize: 12, fontWeight: 700,
+    border: "1.5px solid currentColor",
+  }}>{n}</span>
+);
+
 const headerActionButtonStyle = {
   width: "auto",
   margin: 0,
   borderRadius: "6px",
-  minWidth: "220px",
+  minWidth: "0",
   height: "44px",
-  padding: "0 16px",
-  fontSize: "15px",
+  padding: "0 12px",
+  fontSize: "14px",
   display: "inline-flex",
   alignItems: "center",
   justifyContent: "center",
@@ -139,7 +148,7 @@ const GoodReceipt = () => {
                   onClick={handleReceiptDistributionClick}
                   style={headerActionButtonStyle}
                 >
-                  <BiCube size={18} /> {t('receipt.btnDistribute')}
+                  <StepBadge n={1} /> <BiCube size={18} /> {t('receipt.btnDistribute')}
                 </ActionButton>
                 <ActionButton
                   active={activeTab === 'viewResult'}
@@ -147,7 +156,7 @@ const GoodReceipt = () => {
                   onClick={handleViewResultClick}
                   style={headerActionButtonStyle}
                 >
-                  <AiOutlineAppstore size={18} /> {t('receipt.btnViewResult')}
+                  <StepBadge n={2} /> <AiOutlineAppstore size={18} /> {t('receipt.btnViewResult')}
                 </ActionButton>
                 <ActionButton
                   variant="secondary"
@@ -155,7 +164,7 @@ const GoodReceipt = () => {
                   disabled={isApproving}
                   style={headerActionButtonStyle}
                 >
-                  <FaCheckCircle size={16} /> {t('receipt.btnApprove')}
+                  <StepBadge n={3} /> <FaCheckCircle size={16} /> {t('receipt.btnApprove')}
                 </ActionButton>
             </div>
           )}

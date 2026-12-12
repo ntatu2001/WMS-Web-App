@@ -456,6 +456,7 @@ export default {
     incStorageLevelLimit: 'Giới hạn tầng lưu trữ:',
     incFloor: 'Tầng {n}',
     allocResultTitle: 'Kết quả phân bổ vị trí lưu kho cho các lô nhập kho',
+    locationColorHint: 'Dòng cùng màu viền trái là cùng một vị trí lưu trữ.',
     totalStorageQty: 'Tổng SL lưu trữ: {count}',
     noAllocResult: 'Chưa có kết quả phân bổ. Nhấn "Phân bố vị trí lưu kho" để bắt đầu.',
     colLocation: 'Vị trí lưu trữ',

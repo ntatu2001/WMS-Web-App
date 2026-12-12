@@ -453,6 +453,7 @@ export default {
     incStorageLevelLimit: 'Storage level limit:',
     incFloor: 'Level {n}',
     allocResultTitle: 'Storage location allocation result for goods receipt lots',
+    locationColorHint: 'Rows with the same left-edge color share one storage location.',
     totalStorageQty: 'Total stored qty: {count}',
     noAllocResult: 'No allocation result yet. Click "Allocate storage locations" to start.',
     colLocation: 'Storage location',

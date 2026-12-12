@@ -1,23 +1,9 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { FaTrash } from 'react-icons/fa';
 import 'react-datepicker/dist/react-datepicker.css';
-import TabContainer from '../../../../common/components/Tab/TabContainer.jsx';
 import ResultDistribution from './ReceiptDistribution/ReceiptDistribution.jsx';
-import ContentContainer from '../../../../common/components/ContentContainer/ContentContainer.jsx';
-import FormSection from '../../../../common/components/Section/FormSection.jsx';
-import ListSection from '../../../../common/components/Section/ListSection.jsx';
-import FormGroup from '../../../../common/components/FormGroup/FormGroup.jsx';
-import Label from '../../../../common/components/Label/Label.jsx';
-import LabelSmallSize from '../../../../common/components/Label/LabelSmallSize.jsx';
 import SelectContainer from '../../../../common/components/Selection/SelectContainer.jsx';
 import Select from '../../../../common/components/Selection/Select.jsx';
-import DropdownIcon from '../../../../common/components/Icon/DropdownIcon.jsx';
-import Table from '../../../../common/components/Table/Table.jsx';
-import TableHeader from '../../../../common/components/Table/TableHeader.jsx';
-import TableCell from '../../../../common/components/Table/TableCell.jsx';
-import DeleteButton from '../../../../common/components/Button/DeleteButton/DeleteButton.jsx';
-import { FaChevronDown } from 'react-icons/fa';
-import SectionTitle from '../../../../common/components/Text/SectionTitle.jsx';
 import Tag from '../../../../common/components/Tag/Tag.jsx';
 import clsx from 'clsx';
 import styles from './InCompleteReceipt.module.scss'
@@ -334,170 +320,136 @@ const InCompleteReceipt = ({ onButtonClick, onWarehouseChange, isComingFromViewR
     };
         
     return (
-                   <div style={{display: "flex"}}>
-                   <ContentContainer style={{maxHeight: "700px"}}>
-                        <FormSection style={{height: "100%", display: "flex", flexDirection: "column", flex: "0 0 380px", width: "380px"}}>
-                            <FormGroup>
-                                <Label style={{fontWeight: "bold"}}>{t('receipt.warehouse')}</Label>
-                                <SelectContainer>
-                                        <Select 
-                                            value={selectedWarehouse} 
-                                            onChange={handleWarehouseChange} 
-                                            required
-                                        >
-                                        <option value="" disabled selected>{t('receipt.selectWarehouseType')}</option>
-                                        {warehouses.map((warehouse, index) => (
-                                            <option key = {`warehouse-${index}`} value= {warehouse.warehouseId}>
-                                            {getWarehouseLabel(warehouse)}
-                                            </option>
-                                        ))}
-                                        </Select>
-                                </SelectContainer>
-                            </FormGroup>
+        <div>
+            <div className={styles.layout}>
+                <aside className={styles.panel}>
+                    <div className={styles.panelTop}>
+                        <label className={styles.warehouseLabel}>{t('receipt.warehouse')}</label>
+                        <SelectContainer>
+                            <Select
+                                value={selectedWarehouse}
+                                onChange={handleWarehouseChange}
+                                required
+                            >
+                                <option value="" disabled selected>{t('receipt.selectWarehouseType')}</option>
+                                {warehouses.map((warehouse, index) => (
+                                    <option key={`warehouse-${index}`} value={warehouse.warehouseId}>
+                                        {getWarehouseLabel(warehouse)}
+                                    </option>
+                                ))}
+                            </Select>
+                        </SelectContainer>
+                    </div>
 
-                            <div style={{display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 10px"}}>
-                                <SectionTitle style={{fontSize: "100%", marginBottom: 0}}>{t('receipt.lotListTitle')}</SectionTitle>
-                                <Tag variant="neutral">{t('receipt.lotCountSel', { checked: checkedLotIds.size, total: receiptLots.length })}</Tag>
+                    <div className={styles.sectionHead}>
+                        <h2 className={styles.sectionTitle}>{t('receipt.lotListTitle')}</h2>
+                        <Tag variant="neutral">{t('receipt.lotCountSel', { checked: checkedLotIds.size, total: receiptLots.length })}</Tag>
+                    </div>
+
+                    <div className={styles.lotScroll}>
+                        {loadingReceiptLot ? (
+                            <div className={styles.center}>
+                                <ClipLoader size={35} color="var(--color-teal)" />
                             </div>
-
-                            <div style={{flex: 1, overflow: "auto", minHeight: 0}}>
-                                {loadingReceiptLot ? (
-                                    <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100%" }}>
-                                        <ClipLoader size={35} color="var(--color-teal)" />
+                        ) : (
+                            receiptLots.map((item) => (
+                                <div className={styles.lotRow} key={item.receiptLotId}>
+                                    <div className={styles.lotHead}>
+                                        <input
+                                            type="checkbox"
+                                            className={styles.lotCheckbox}
+                                            checked={checkedLotIds.has(item.receiptLotId)}
+                                            onChange={() => toggleLotChecked(item.receiptLotId)}
+                                            aria-label={t('receipt.selectLotAria', { id: item.receiptLotId })}
+                                        />
+                                        <span className={styles.lotCode}>{item.receiptLotId}</span>
+                                        <span className={styles.floorTag}>
+                                            <span className={styles.floorDot} style={{ backgroundColor: storageLevel[item.storageLevel] }} />
+                                            {t('receipt.incFloor', { n: item.storageLevel })}
+                                        </span>
                                     </div>
-                                ) : (
-                                    receiptLots.map((item) => (
-                                        <div className={clsx(styles.divOfList)}
-                                            key={item.receiptLotId}
-                                            
-                                        >
-                                            <div style={{display: "flex", alignItems: "center", gap: "8px", marginRight: "3%"}}>
+                                    <div className={styles.lotName}>{item.materialName}</div>
+                                    <dl className={styles.lotMeta}>
+                                        <div><dt>{t('receipt.incProductId')}</dt><dd>{item.materialId}</dd></div>
+                                        <div><dt>{t('receipt.incImportQty')}</dt><dd>{item.importedQuantity}</dd></div>
+                                    </dl>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                </aside>
+
+                <section className={styles.panel}>
+                    <div className={styles.sectionHead}>
+                        <h2 className={styles.sectionTitle}>{t('receipt.allocResultTitle')}</h2>
+                        <Tag variant="accent">
+                            {t('receipt.totalStorageQty', { count: updatedItems.reduce((sum, item) => sum + (Number(item.importedQuantity) || 0), 0) })}
+                        </Tag>
+                    </div>
+                    {updatedItems.length > 0 && !loadingScheduling && (
+                        <p className={styles.hint}>{t('receipt.locationColorHint')}</p>
+                    )}
+
+                    <div className={styles.tableScroll}>
+                        {loadingScheduling ? (
+                            <div className={styles.center}>
+                                <ClipLoader size={35} color="var(--color-teal)" />
+                            </div>
+                        ) : updatedItems.length === 0 ? (
+                            <div className={styles.emptyState}>
+                                {t('receipt.noAllocResult')}
+                            </div>
+                        ) : (
+                            <table className={styles.table}>
+                                <thead>
+                                    <tr>
+                                        <th className={styles.colNo}>{t('receipt.colNo')}</th>
+                                        <th className={styles.colLoc}>{t('receipt.colLocation')}</th>
+                                        <th className={styles.colLot}>{t('receipt.colLot')}</th>
+                                        <th>{t('receipt.colProductName')}</th>
+                                        <th className={styles.colQty}>{t('receipt.colStorageQty')}</th>
+                                        <th className={styles.colDel}></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {updatedItems.map((item, index) => (
+                                        <tr key={index}>
+                                            <td className={styles.num}>{index + 1}</td>
+                                            <td className={styles.locCell} style={{ boxShadow: `inset 4px 0 0 ${getLocationColor(item.locationId)}` }}>
                                                 <input
-                                                    type="checkbox"
-                                                    className={styles.lotCheckbox}
-                                                    checked={checkedLotIds.has(item.receiptLotId)}
-                                                    onChange={() => toggleLotChecked(item.receiptLotId)}
-                                                    aria-label={t('receipt.selectLotAria', { id: item.receiptLotId })}
+                                                    type="text"
+                                                    className={styles.cellInput}
+                                                    value={item.locationId || ''}
+                                                    onChange={(e) => handleItemChange(index, 'locationId', e.target.value)}
                                                 />
-                                                <span className={clsx(styles.lotCode)} style={{fontSize: "14px"}}>{item.receiptLotId}</span>
-                                            </div>
-
-                                            <div style={{display: "flex", marginRight: "3%", justifyContent: "space-between"}}>
-                                                <LabelSmallSize style={{width: "auto", whiteSpace: "nowrap"}}>{t('receipt.incProduct')}</LabelSmallSize>
-                                                <span style={{marginTop: "2px", fontSize: "14px", fontWeight: 500, textAlign: "right"}}>{item.materialName}</span>
-                                            </div>
-
-                                            <div style={{display: "flex", marginRight: "3%", justifyContent: "space-between"}}>
-                                                <LabelSmallSize>{t('receipt.incProductId')}</LabelSmallSize>
-                                                <span style={{marginTop: "2px", fontSize: "14px", fontWeight: 500}}>{item.materialId}</span>
-                                            </div>
-
-                                            <div style={{display: "flex", marginRight: "3%", justifyContent: "space-between"}}>
-                                                <LabelSmallSize style={{width: "auto", whiteSpace: "nowrap"}}>{t('receipt.incImportQty')}</LabelSmallSize>
-                                                <span style={{marginTop: "2px", fontSize: "14px", fontWeight: 500}}>{item.importedQuantity}</span>
-                                            </div>
-
-                                            <div style={{display: "flex", marginRight: "3%", justifyContent: "space-between", alignItems: "center"}}>
-                                                <LabelSmallSize style={{width: "auto", whiteSpace: "nowrap"}}>{t('receipt.incStorageLevelLimit')}</LabelSmallSize>
-                                                <span style={{
-                                                    backgroundColor: storageLevel[item.storageLevel],
-                                                    color: "white",
-                                                    fontWeight: "bold",
-                                                    fontSize: "12px",
-                                                    padding: "4px 10px",
-                                                    borderRadius: "999px",
-                                                    }}> {t('receipt.incFloor', { n: item.storageLevel })}
-                                                </span>
-                                            </div>
-
-                                        </div>
-                                    ))
-                                )}
-                            </div>
-                        </FormSection>
-
-                        <ListSection elevated style={{ height: "100%", display: "flex", flexDirection: "column", flex: "1 1 auto", minWidth: 0 }}>
-
-                                <div style={{display: "flex", alignItems: "center", justifyContent: "space-between"}}>
-                                    <SectionTitle style={{marginBottom: 0}}>{t('receipt.allocResultTitle')}</SectionTitle>
-                                    <Tag variant="accent">
-                                        {t('receipt.totalStorageQty', { count: updatedItems.reduce((sum, item) => sum + (Number(item.importedQuantity) || 0), 0) })}
-                                    </Tag>
-                                </div>
-
-                                <div className={styles.resultTableWrapper} style={{flex: 1, overflow: "auto", minHeight: 0, marginTop: "12px"}}>
-                                {loadingScheduling ? (
-                                    <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "200px" }}>
-                                        <ClipLoader size={35} color="var(--color-teal)" />
-                                    </div>
-                                ) : updatedItems.length === 0 ? (
-                                    <div className={styles.emptyState}>
-                                        {t('receipt.noAllocResult')}
-                                    </div>
-                                ) : (
-                                    <Table style={{ minWidth: '900px' }}>
-                                        <thead>
-                                            <tr>
-                                                <TableHeader style={{ width: '48px' }}>{t('receipt.colNo')}</TableHeader>
-                                                <TableHeader style={{ width: '140px' }}>{t('receipt.colLocation')}</TableHeader>
-                                                <TableHeader style={{ width: '100px' }}>{t('receipt.colLot')}</TableHeader>
-                                                <TableHeader style={{ width: '260px' }}>{t('receipt.colProductName')}</TableHeader>
-                                                <TableHeader style={{ width: '150px' }}>{t('receipt.colProductId')}</TableHeader>
-                                                <TableHeader style={{ width: '150px' }}>{t('receipt.colStorageQty')}</TableHeader>
-                                                <TableHeader style={{ width: '50px' }}></TableHeader>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {updatedItems.map((item, index) => (
-                                                <tr key={index}>
-                                                    <TableCell>{index + 1}</TableCell>
-                                                    <TableCell style={{ borderLeft: `4px solid ${getLocationColor(item.locationId)}` }}>
-                                                        <input
-                                                            type="text"
-                                                            value={item.locationId || ''}
-                                                            onChange={(e) => handleItemChange(index, 'locationId', e.target.value)}
-                                                            style={{
-                                                                width: '100%',
-                                                                padding: '4px',
-                                                                border: '1px solid var(--color-border)',
-                                                                borderRadius: '4px',
-                                                                textAlign: 'center'
-                                                            }}
-                                                        />
-                                                    </TableCell>
-                                                    <TableCell>{item.lotNumber}</TableCell>
-                                                    <TableCell style={{whiteSpace: 'normal'}}>{item.materialName}</TableCell>
-                                                    <TableCell>{item.materialId}</TableCell>
-                                                    <TableCell>
-                                                        <input
-                                                            type="number"
-                                                            value={item.importedQuantity || 0}
-                                                            onChange={(e) => handleItemChange(index, 'importedQuantity', parseInt(e.target.value) || 0)}
-                                                            min="0"
-                                                            style={{
-                                                                width: '100%',
-                                                                padding: '4px',
-                                                                border: '1px solid var(--color-border)',
-                                                                borderRadius: '4px',
-                                                                textAlign: 'center'
-                                                            }}
-                                                        />
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <DeleteButton onClick={() => deleteItem(index)}>
-                                                            <FaTrash size={15} color="#000" />
-                                                        </DeleteButton>
-                                                    </TableCell>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </Table>
-                                )}
-                                </div>
-
-                            </ListSection>
-
-                    </ContentContainer>
+                                            </td>
+                                            <td>{item.lotNumber}</td>
+                                            <td>
+                                                <div className={styles.prodName}>{item.materialName}</div>
+                                                <div className={styles.prodCode}>{item.materialId}</div>
+                                            </td>
+                                            <td>
+                                                <input
+                                                    type="number"
+                                                    className={clsx(styles.cellInput, styles.qtyInput)}
+                                                    value={item.importedQuantity || 0}
+                                                    onChange={(e) => handleItemChange(index, 'importedQuantity', parseInt(e.target.value) || 0)}
+                                                    min="0"
+                                                />
+                                            </td>
+                                            <td>
+                                                <button type="button" className={styles.deleteBtn} onClick={() => deleteItem(index)} aria-label={t('common.delete')}>
+                                                    <FaTrash size={14} />
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        )}
+                    </div>
+                </section>
+            </div>
                     
                     {/* Delete Confirmation Modal */}
                     {showDeleteModal && (

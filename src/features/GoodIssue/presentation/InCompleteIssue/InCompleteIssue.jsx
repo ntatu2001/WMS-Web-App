@@ -392,7 +392,7 @@ const InCompleteIssue = ({ onButtonClick, onWarehouseChange, isComingFromViewRes
                     </div>
                 </FormSection>
 
-                <ListSection elevated style={{ height: "100%", display: "flex", flexDirection: "column", flex: "1 1 auto", minWidth: 0 }}>
+                <ListSection elevated style={{ height: "100%", display: "flex", flexDirection: "column", flex: "1 1 480px", minWidth: 0 }}>
                     <div style={{display: "flex", alignItems: "center", justifyContent: "space-between"}}>
                         <SectionTitle style={{marginBottom: 0}}>{t('issue.allocResultTitle')}</SectionTitle>
                         <Tag variant="accent">
