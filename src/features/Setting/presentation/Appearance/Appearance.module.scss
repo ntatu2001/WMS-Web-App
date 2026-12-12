@@ -17,11 +17,18 @@
   background-color: var(--color-surface);
   color: var(--color-text);
   box-shadow: var(--shadow-lg);
-  border-radius: 16px;
+  border-radius: var(--radius-control);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  font-family: Arial, sans-serif;
+  border-top: 2px solid var(--rule-strong);
+  font-family: inherit;
+
+  button,
+  input,
+  select {
+    font-family: inherit;
+  }
 }
 
 .header {
@@ -43,7 +50,7 @@
   height: 34px;
   border: none;
   background: none;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   cursor: pointer;
   font-size: 20px;
   color: var(--color-text-muted);
@@ -82,7 +89,7 @@
   width: 100%;
   text-align: left;
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   border: 1.5px solid var(--color-border);
   background-color: var(--color-surface);
   color: var(--color-text);

@@ -70,12 +70,8 @@
   --btn-toggle-on: #09306f;
   --btn-toggle-off: #4b5563;
 
-  /* Login splash — deliberately navy in both themes (brand) */
-  --login-bg: #14213d;
-  --login-field-bg: #f5f7fa;
-  --login-field-text: #222;
-  --login-primary: #2563eb;
-  --login-primary-hover: #1d4ed8;
+  /* Login splash — same deep teal as the sidebar in both themes */
+  --login-bg: var(--sidebar-bg);
 
   /* Buttons / active tabs — semantic so dark mode does not collide with the page bg */
   --control-solid-bg: #1a6f7a;

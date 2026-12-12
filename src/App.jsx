@@ -135,7 +135,7 @@ function App() {
                           onClick={() => navigate(lastAccessedRoute.mainContent)}
                         >
                           <div onClick={(e) => e.stopPropagation()}>
-                            <Logout />
+                            <Logout onCancel={() => navigate(lastAccessedRoute.mainContent)} />
                           </div>
                         </div>
                       }
