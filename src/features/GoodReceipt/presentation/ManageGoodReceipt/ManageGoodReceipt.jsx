@@ -1,15 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import ContentContainer from '../../../../common/components/ContentContainer/ContentContainer';
-import ListSection from '../../../../common/components/Section/ListSection';
-import HeaderItem from '../../../../common/components/Header/HeaderItem';
-import Table from '../../../../common/components/Table/Table';
-import TableHeader from '../../../../common/components/Table/TableHeader';
-import TableCell from '../../../../common/components/Table/TableCell';
 import SelectContainer from '../../../../common/components/Selection/SelectContainer';
 import Select from '../../../../common/components/Selection/Select';
-import SearchInput from '../../../../common/components/Input/SearchInput';
-import Tag from '../../../../common/components/Tag/Tag';
-import ActionButton from '../../../../common/components/Button/ActionButton/ActionButton';
 import { lotStatusChangeData } from '../../../../app/mockData/LotStatusData.js';
 import inventoryReceiptEntryApi from '../../../../api/inventoryReceiptEntryApi.js';
 import wareHouseApi from '../../../../api/wareHouseApi.js';
@@ -19,7 +10,8 @@ import receiptLotApi from '../../../../api/receiptLotApi.js';
 import { toast } from "react-toastify"; // Import toast for notifications
 import "react-toastify/dist/ReactToastify.css";
 import Pagination from '../../../../common/components/Pagination/Pagination.jsx';
-import { AiOutlineDownload } from 'react-icons/ai';
+import { AiOutlineDownload, AiOutlineSearch } from 'react-icons/ai';
+import styles from '../../../../common/components/ManagePage/ManagePage.module.scss';
 import { exportReceiptEntriesToExcel } from '../../utils/exportReceiptEntriesExcel.js';
 import useTranslation from '../../../../common/hooks/useTranslation';
 import { formatDate } from '../../../../common/i18n/format';
@@ -47,8 +39,6 @@ const getDateRange = (period) => {
   return { fromDate, toDate };
 };
 
-const periodButtonStyle = { margin: 0, width: 'auto', padding: '8px 24px', fontSize: '14px' };
-const searchButtonStyle = { margin: 0, width: 'auto', padding: '8px 20px', fontSize: '14px' };
 const PAGE_SIZE = 5;
 
 const ManageGoodReceipt = () => {
@@ -192,11 +182,9 @@ const ManageGoodReceipt = () => {
   }, []);
 
   const LoadingSpinner = () => (
-    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: '200px' }}>
-      <ClipLoader color="var(--color-teal)" size={60} speedMultiplier={0.8} />
-      <div style={{ marginTop: '15px', fontSize: '20px', color: 'var(--color-text-muted)', fontWeight: 'bold' }}>
-        {t('receipt.loadingData')}
-      </div>
+    <div className={styles.state}>
+      <ClipLoader color="var(--color-teal)" size={40} speedMultiplier={0.8} />
+      <div>{t('receipt.loadingData')}</div>
     </div>
   );
 
@@ -284,11 +272,38 @@ const ManageGoodReceipt = () => {
   };
 
   return (
-    <>
-      <ContentContainer>
-        <div style={{ width: '100%', height: "50%"}}>
-          <ListSection style={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '1.5rem' }}>
-            <SelectContainer style={{ maxWidth: '260px' }}>
+    <div className={styles.page}>
+      <section className={styles.panel}>
+        <div className={styles.head}>
+          <h2 className={styles.title}>{t('receipt.lotInfoTitle')}</h2>
+          <div className={styles.headEnd}>
+            <div className={styles.segmented} role="group">
+              {PERIOD_OPTIONS.map((opt) => (
+                <button
+                  type="button"
+                  key={opt.value}
+                  aria-pressed={period === opt.value}
+                  onClick={() => setPeriod(opt.value)}
+                >
+                  {t(opt.labelKey)}
+                </button>
+              ))}
+            </div>
+            <span className={styles.count}>{t('receipt.lotCount', { count: totalItems })}</span>
+            <button
+              type="button"
+              className={styles.ghostBtn}
+              onClick={handleExportExcel}
+              disabled={exporting || loading || totalItems === 0}
+            >
+              <AiOutlineDownload size={16} /> {exporting ? t('receipt.exporting') : t('receipt.exportExcel')}
+            </button>
+          </div>
+        </div>
+
+        <div className={styles.toolbar}>
+          <div className={styles.selectWrap}>
+            <SelectContainer>
               <Select
                 value={warehouseFilter}
                 onChange={(e) => setWarehouseFilter(e.target.value)}
@@ -302,108 +317,84 @@ const ManageGoodReceipt = () => {
                 ))}
               </Select>
             </SelectContainer>
-            <SearchInput
+          </div>
+          <div className={styles.searchBox}>
+            <AiOutlineSearch size={18} aria-hidden="true" />
+            <input
+              type="text"
               placeholder={t('receipt.searchLotOrProduct')}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onKeyDown={handleSearchKeyDown}
-              style={{ marginBottom: 0, marginLeft: 0, flex: 1 }}
             />
-            <ActionButton onClick={handleSearch} style={searchButtonStyle}>
-              {t('common.search')}
-            </ActionButton>
-          </ListSection>
-
-          <ListSection elevated>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-              <HeaderItem>{t('receipt.lotInfoTitle')}</HeaderItem>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  {PERIOD_OPTIONS.map((opt) => (
-                    <ActionButton
-                      key={opt.value}
-                      active={period === opt.value}
-                      variant={period === opt.value ? undefined : 'secondary'}
-                      onClick={() => setPeriod(opt.value)}
-                      style={periodButtonStyle}
-                    >
-                      {t(opt.labelKey)}
-                    </ActionButton>
-                  ))}
-                </div>
-                <Tag variant="accent">{t('receipt.lotCount', { count: totalItems })}</Tag>
-                <ActionButton
-                  variant="secondary"
-                  onClick={handleExportExcel}
-                  disabled={exporting || loading || totalItems === 0}
-                  style={{ margin: 0, width: 'auto', padding: '8px 16px', fontSize: '14px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                >
-                  <AiOutlineDownload size={16} /> {exporting ? t('receipt.exporting') : t('receipt.exportExcel')}
-                </ActionButton>
-              </div>
-            </div>
-            <div style={{ marginTop: '1rem', overflowX: 'auto' }}>
-              {loading ? (
-                <LoadingSpinner />
-              ) : receiptEntries.length > 0 ? (
-                <Table style={{ minWidth: '760px' }}>
-                  <thead>
-                    <tr>
-                      <TableHeader style={{width: "6%"}}>{t('receipt.colNo')}</TableHeader>
-                      <TableHeader style={{width: "15%"}}>{t('receipt.colProductName')}</TableHeader>
-                      <TableHeader style={{width: "8%"}}>{t('receipt.colProductId')}</TableHeader>
-                      <TableHeader style={{width: "10%"}}>{t('receipt.colLotOrPo')}</TableHeader>
-                      <TableHeader style={{width: "8%"}}>{t('receipt.colReceiptQtyManage')}</TableHeader>
-                      <TableHeader style={{width: "12%"}}>{t('receipt.colReceiptDate')}</TableHeader>
-                      <TableHeader style={{width: "10%"}}>{t('receipt.colWarehouse')}</TableHeader>
-                      <TableHeader style={{width: "12%"}}>{t('receipt.colProgress')}</TableHeader>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {receiptEntries.map((item, index) => (
-                      <tr key={item.inventoryReceiptEntryId || index}>
-                        <TableCell>{(page - 1) * PAGE_SIZE + index + 1}</TableCell>
-                        <TableCell>{item.materialName}</TableCell>
-                        <TableCell>{item.materialId}</TableCell>
-                        <TableCell>{item.lotNumber}</TableCell>
-                        <TableCell>{item.receiptLot?.importedQuantity}</TableCell>
-                        <TableCell>{formatDate(item.receiptDate, lang)}</TableCell>
-                        <TableCell>{item.warehouseName}</TableCell>
-                        <TableCell style={{ textAlign: 'center' }}>
-                          {item.receiptLot && (
-                            <ReceiptProgress
-                              item={{
-                                id: item.receiptLot.receiptLotId,
-                                status: lotStatusChangeData[item.receiptLot.receiptLotStatus]
-                              }}
-                              handleStatusChange={handleStatusChange}
-                            />
-                          )}
-                        </TableCell>
-
-                      </tr>
-                    ))}
-                  </tbody>
-                </Table>
-              ) : (
-                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '200px', color: 'var(--color-text-muted)' }}>
-                  {warehouseFilter || appliedSearchTerm ? t('receipt.noMatchingLot') : t('receipt.noDataInPeriod')}
-                </div>
-              )}
-            </div>
-            {!loading && (
-              <Pagination
-                currentPage={page}
-                totalItems={totalItems}
-                pageSize={PAGE_SIZE}
-                onPageChange={setPage}
-                itemLabel={t('receipt.itemLabelLot')}
-              />
-            )}
-          </ListSection>
+          </div>
+          <button type="button" className={styles.primary} onClick={handleSearch}>
+            {t('common.search')}
+          </button>
         </div>
-      </ContentContainer>
-    </>
+
+        <div className={styles.tableScroll}>
+          {loading ? (
+            <LoadingSpinner />
+          ) : receiptEntries.length > 0 ? (
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th className={styles.colNo}>{t('receipt.colNo')}</th>
+                  <th>{t('receipt.colProductName')}</th>
+                  <th>{t('receipt.colProductId')}</th>
+                  <th>{t('receipt.colLotOrPo')}</th>
+                  <th className={styles.num}>{t('receipt.colReceiptQtyManage')}</th>
+                  <th>{t('receipt.colReceiptDate')}</th>
+                  <th>{t('receipt.colWarehouse')}</th>
+                  <th>{t('receipt.colProgress')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {receiptEntries.map((item, index) => (
+                  <tr key={item.inventoryReceiptEntryId || index}>
+                    <td className={styles.colNo}>{(page - 1) * PAGE_SIZE + index + 1}</td>
+                    <td>{item.materialName}</td>
+                    <td>{item.materialId}</td>
+                    <td>{item.lotNumber}</td>
+                    <td className={styles.num}>{item.receiptLot?.importedQuantity}</td>
+                    <td>{formatDate(item.receiptDate, lang)}</td>
+                    <td>{item.warehouseName}</td>
+                    <td>
+                      {item.receiptLot && (
+                        <ReceiptProgress
+                          item={{
+                            id: item.receiptLot.receiptLotId,
+                            status: lotStatusChangeData[item.receiptLot.receiptLotStatus]
+                          }}
+                          handleStatusChange={handleStatusChange}
+                        />
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <div className={styles.state}>
+              {warehouseFilter || appliedSearchTerm ? t('receipt.noMatchingLot') : t('receipt.noDataInPeriod')}
+            </div>
+          )}
+        </div>
+
+        {!loading && (
+          <div className={styles.pager}>
+            <Pagination
+              currentPage={page}
+              totalItems={totalItems}
+              pageSize={PAGE_SIZE}
+              onPageChange={setPage}
+              itemLabel={t('receipt.itemLabelLot')}
+            />
+          </div>
+        )}
+      </section>
+    </div>
   );
 };
 
