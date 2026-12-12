@@ -32,6 +32,9 @@
   --color-teal-rgb: 45, 212, 191; /* for rgba(var(--color-teal-rgb), a) */
   --color-accent-soft: rgba(45, 212, 191, 0.12); /* teal tint: hover rows, chips */
   --color-overlay: rgba(10, 24, 48, 0.45); /* modal backdrop */
+  --cell-in-use: #1f7a94; /* sơ đồ kho: ô đang chứa hàng */
+  --cell-full: #0a1830; /* sơ đồ kho: ô đã đầy */
+  --cell-empty: #eef3f4; /* sơ đồ kho: ô trống */
 
   --sidebar-bg: #0c2f3a;
   --sidebar-nav-bg: #0c2f3a;
@@ -98,6 +101,9 @@
 
   --color-accent-soft: rgba(45, 212, 191, 0.16);
   --color-overlay: rgba(0, 0, 0, 0.6);
+  --cell-in-use: #237e96;
+  --cell-full: #1f3b6b;
+  --cell-empty: #1a262c;
 
   --sidebar-bg: #0b232b;
   --sidebar-nav-bg: #0b232b;
@@ -148,6 +154,9 @@
 
     --color-accent-soft: rgba(45, 212, 191, 0.16);
     --color-overlay: rgba(0, 0, 0, 0.6);
+    --cell-in-use: #237e96;
+    --cell-full: #1f3b6b;
+    --cell-empty: #1a262c;
 
     --sidebar-bg: #0b232b;
     --sidebar-nav-bg: #0b232b;

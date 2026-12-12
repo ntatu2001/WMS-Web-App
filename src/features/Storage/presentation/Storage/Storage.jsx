@@ -29,13 +29,13 @@ import styles from './Storage.module.scss';
 import useTranslation from '../../../../common/hooks/useTranslation';
 
 const STATUS_COLORS = {
-    'Đang chứa hàng': '#0089D7',
-    'Đã đầy': '#00294D',
+    'Đang chứa hàng': 'var(--cell-in-use)',
+    'Đã đầy': 'var(--cell-full)',
 };
 
 const FULL_STATUS = 'Đã đầy';
 
-const getCellColor = (status) => STATUS_COLORS[status] || '#FFFFFF';
+const getCellColor = (status) => STATUS_COLORS[status] || 'var(--cell-empty)';
 
 // Định danh draggable ghép từ vị trí nguồn + số lô, vì lotInfors trên sơ đồ kho
 // không mang materialSubLotId (chỉ có khi gọi GetMaterialSubLotsByLocationId lúc xác nhận di chuyển).
@@ -88,6 +88,7 @@ const CellLotPanel = ({ cell, cellLocationId, lot, index, onLotClick }) => {
             {...listeners}
             {...attributes}
             className={styles.cellLot}
+            title={lot.lotNumber}
             onClick={(e) => {
                 e.stopPropagation();
                 onLotClick(cell, cellLocationId, e, lot.lotNumber);
@@ -95,13 +96,9 @@ const CellLotPanel = ({ cell, cellLocationId, lot, index, onLotClick }) => {
             style={{
                 left: `${lot.startPosition * 100}%`,
                 width: `${lot.width * 100}%`,
-                backgroundColor: cell.status === FULL_STATUS ? '#00294D' : '#0089D7',
-                borderRight: index < cell.allLotInfors.length - 1 ? '1px solid #000' : 'none',
-                fontSize: lot.width < 0.18 ?
-                    '6px' :
-                    (lot.width < 0.4 ?
-                        `${Math.max(10, lot.width * 20)}px` :
-                        '14px'),
+                backgroundColor: cell.status === FULL_STATUS ? 'var(--cell-full)' : 'var(--cell-in-use)',
+                borderRight: index < cell.allLotInfors.length - 1 ? '1px solid var(--color-surface)' : 'none',
+                fontSize: lot.width < 0.4 ? '11px' : '13px',
                 padding: '0 2px',
                 opacity: isDragging ? 0.35 : 1,
                 zIndex: isDragging ? 5 : undefined,
@@ -137,7 +134,7 @@ const Cell = ({ cell, cellIndex, rowIndex, rackId, rowsCount, onCellClick, showM
                 canDrop && isOver && styles.cellDropTarget
             )}
             onClick={(e) => onCellClick(cell, pointKey, e, cellLocationId, null)}
-            style={{ backgroundColor: cell ? getCellColor(cell.status) : '#FFFFFF' }}
+            style={{ backgroundColor: cell ? getCellColor(cell.status) : 'var(--cell-empty)' }}
             title={cellLocationId}
         >
             {cell && cell.allLotInfors && cell.allLotInfors.map((lot, index) => (
@@ -533,7 +530,7 @@ const Storage = () => {
                             {t('storage.statusFull')}
                         </span>
                         <span className={styles.legendItem}>
-                            <i className={styles.legendSwatch} style={{ backgroundColor: 'var(--color-surface)' }}></i>
+                            <i className={styles.legendSwatch} style={{ backgroundColor: 'var(--cell-empty)' }}></i>
                             {t('storage.statusEmpty')}
                         </span>
                     </div>
