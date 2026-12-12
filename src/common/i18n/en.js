@@ -565,6 +565,7 @@ export default {
     incProductId: 'Product code:',
     incIssueQty: 'Issue quantity:',
     allocResultTitle: 'Picking location allocation result for goods issue lots',
+    locationColorHint: 'Rows with the same left-edge color share one picking location.',
     totalPickQty: 'Total picked qty: {count}',
     noAllocResult: 'No allocation result yet. Click "Allocate picking locations" to start.',
     colLocation: 'Picking location',

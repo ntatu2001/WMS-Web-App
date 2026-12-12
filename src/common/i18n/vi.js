@@ -568,6 +568,7 @@ export default {
     incProductId: 'Mã sản phẩm:',
     incIssueQty: 'Số lượng xuất kho:',
     allocResultTitle: 'Kết quả phân bổ vị trí lấy hàng cho các lô xuất kho',
+    locationColorHint: 'Dòng cùng màu viền trái là cùng một vị trí lấy hàng.',
     totalPickQty: 'Tổng SL lấy hàng: {count}',
     noAllocResult: 'Chưa có kết quả phân bổ. Nhấn "Phân bố vị trí lấy hàng" để bắt đầu.',
     colLocation: 'Vị trí lấy hàng',

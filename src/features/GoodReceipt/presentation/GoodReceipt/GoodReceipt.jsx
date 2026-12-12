@@ -14,17 +14,9 @@ import CreateGoodReceipt from '../CreateGoodReceipt/CreateGoodReceipt.jsx';
 import ManageGoodReceipt from '../ManageGoodReceipt/ManageGoodReceipt.jsx';
 import InCompleteReceipt from '../InCompleteReceipt/InCompleteReceipt.jsx';
 import ReceiptDistribution from '../InCompleteReceipt/ReceiptDistribution/ReceiptDistribution.jsx'
+import StepBadge from '../../../../common/components/Button/StepBadge.jsx';
 import ActionButton from '../../../../common/components/Button/ActionButton/ActionButton.jsx';
 import useTranslation from '../../../../common/hooks/useTranslation';
-
-// Số thứ tự bước trong quy trình: phân bổ → xem kết quả → duyệt
-const StepBadge = ({ n }) => (
-  <span aria-hidden="true" style={{
-    display: "inline-flex", alignItems: "center", justifyContent: "center",
-    width: 20, height: 20, borderRadius: "50%", fontSize: 12, fontWeight: 700,
-    border: "1.5px solid currentColor",
-  }}>{n}</span>
-);
 
 const headerActionButtonStyle = {
   width: "auto",

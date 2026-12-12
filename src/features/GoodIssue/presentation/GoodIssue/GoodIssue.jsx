@@ -13,16 +13,18 @@ import CreateGoodIssue from '../CreateGoodIssue/CreateGoodIssue.jsx';
 import ManageGoodIssue from '../ManageGoodIssue/ManageGoodIssue.jsx';
 import InCompleteIssue from '../InCompleteIssue/InCompleteIssue.jsx';
 import IssueDistribution from '../InCompleteIssue/IssueDistribution/IssueDistribution.jsx';
+import StepBadge from '../../../../common/components/Button/StepBadge.jsx';
 import ActionButton from '../../../../common/components/Button/ActionButton/ActionButton.jsx';
 import useTranslation from '../../../../common/hooks/useTranslation';
 
 const headerActionButtonStyle = {
   borderRadius: "6px",
-  minWidth: "220px",
+  minWidth: "0",
   height: "44px",
-  marginTop: 0,
-  padding: "0 16px",
-  fontSize: "15px",
+  width: "auto",
+  margin: 0,
+  padding: "0 12px",
+  fontSize: "14px",
   display: "inline-flex",
   alignItems: "center",
   justifyContent: "center",
@@ -122,7 +124,7 @@ const GoodIssue = () => {
 
   return (
     <div style={{ backgroundColor: 'var(--color-bg)' }}>
-        <div style={{display: "flex", width: "100%", alignItems: "center"}}>
+        <div style={{display: "flex", width: "100%", alignItems: "center", flexWrap: "wrap", gap: 12}}>
             <HeaderContainer>
                 <HeaderItem>{t('issue.heading')}</HeaderItem>
                 <Separator />
@@ -130,14 +132,14 @@ const GoodIssue = () => {
             </HeaderContainer>
 
           {(activeTab === 'incomplete' || activeTab === 'viewResult') && (
-            <div style={{ display: 'flex', gap: '12px', marginLeft: 'auto', marginRight: '20px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginLeft: 'auto', marginBottom: '1.25rem' }}>
                 <ActionButton
                   active={activeTab === 'incomplete'}
                   variant={activeTab === 'incomplete' ? undefined : 'secondary'}
                   onClick={handleIssueDistributionClick}
                   style={headerActionButtonStyle}
                 >
-                  <BiCube size={18} /> {t('issue.btnDistribute')}
+                  <StepBadge n={1} /> <BiCube size={18} /> {t('issue.btnDistribute')}
                 </ActionButton>
                 <ActionButton
                   active={activeTab === 'viewResult'}
@@ -145,7 +147,7 @@ const GoodIssue = () => {
                   onClick={handleViewResultClick}
                   style={headerActionButtonStyle}
                 >
-                  <AiOutlineAppstore size={18} /> {t('issue.btnViewResult')}
+                  <StepBadge n={2} /> <AiOutlineAppstore size={18} /> {t('issue.btnViewResult')}
                 </ActionButton>
                 <ActionButton
                   variant="secondary"
@@ -153,7 +155,7 @@ const GoodIssue = () => {
                   disabled={isApproving}
                   style={headerActionButtonStyle}
                 >
-                  <AiFillCheckCircle size={18} /> {t('issue.btnApprove')}
+                  <StepBadge n={3} /> <AiFillCheckCircle size={18} /> {t('issue.btnApprove')}
                 </ActionButton>
             </div>
           )}
