@@ -207,6 +207,11 @@
         background: var(--color-surface-2);
     }
 
+    // Ô sticky tạo lớp riêng: phải nâng ô đang mở menu, nếu không ô các dòng dưới đè lên menu
+    td:last-child:has(.statusMenu) {
+        z-index: 10;
+    }
+
     tbody tr:hover td:last-child {
         background: var(--color-accent-soft);
     }

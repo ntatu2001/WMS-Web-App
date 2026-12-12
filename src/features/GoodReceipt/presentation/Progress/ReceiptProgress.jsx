@@ -63,7 +63,13 @@ const ReceiptProgress = ({ item, handleStatusChange }) => {
     if (isCompleted) return;
     if (!isOpen && dropdownRef.current) {
       const rect = dropdownRef.current.getBoundingClientRect();
-      setMenuPos({ top: rect.bottom + 4, left: rect.left });
+      // Dòng gần đáy màn hình thì mở lên trên (240 = max-height của .statusMenu)
+      const openUp = window.innerHeight - rect.bottom < 248 && rect.top > window.innerHeight - rect.bottom;
+      setMenuPos(
+        openUp
+          ? { bottom: window.innerHeight - rect.top + 4, left: rect.left }
+          : { top: rect.bottom + 4, left: rect.left }
+      );
     }
     setIsOpen(!isOpen);
   };
@@ -88,7 +94,7 @@ const ReceiptProgress = ({ item, handleStatusChange }) => {
       )}
 
       {isOpen && !isCompleted && (
-        <ul className={styles.statusMenu} style={{ top: menuPos.top, left: menuPos.left }}>
+        <ul className={styles.statusMenu} style={menuPos}>
           {Object.entries(lotStatusData).map(([status, color]) => (
             <li key={status}>
               <button type="button" style={{ '--tag': color }} onClick={() => handleSelect(status)}>
