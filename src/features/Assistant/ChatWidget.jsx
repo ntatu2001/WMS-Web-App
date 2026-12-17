@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { AiOutlineClose, AiOutlineDelete, AiOutlineHistory, AiOutlineMessage, AiOutlinePlus } from 'react-icons/ai';
 import { BsRobot } from 'react-icons/bs';
@@ -14,6 +14,7 @@ import styles from './Assistant.module.scss';
 const ChatWidget = () => {
     const { t } = useTranslation();
     const navigate = useNavigate();
+    const dispatch = useDispatch();
     const roles = useSelector((state) => state.auth.roles);
     // Staff chỉ hỏi được tài liệu nên không gợi ý câu hỏi về phiếu
     const canAskOrders = useSelector((state) => state.auth.roles.some((r) => r === 'Admin' || r === 'Manager'));
@@ -60,7 +61,7 @@ const ChatWidget = () => {
                     m.sources.some((s) => s.source === data.source) ? {} : { sources: [...m.sources, data] }
                 ));
             } else if (event === 'ui_action') {
-                const result = runUiAction(data, { navigate, roles });
+                const result = runUiAction(data, { navigate, roles, dispatch });
                 updateAnswer(answerKey, (m) => ({ actions: [...m.actions, { id: data.id, type: data.type, result }] }));
             } else if (event === 'done') {
                 finished = true;

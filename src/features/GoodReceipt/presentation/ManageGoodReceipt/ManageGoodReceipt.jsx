@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import ContentContainer from '../../../../common/components/ContentContainer/ContentContainer';
 import ListSection from '../../../../common/components/Section/ListSection';
 import HeaderItem from '../../../../common/components/Header/HeaderItem';
@@ -53,22 +54,27 @@ const PAGE_SIZE = 5;
 
 const ManageGoodReceipt = () => {
   const { t, lang } = useTranslation();
+  // Filters can come from the URL (set by the AI assistant); the parent remounts this screen when they change
+  const [searchParams] = useSearchParams();
 
   const [receiptEntries, setReceiptEntries] = useState([]);
   const [totalItems, setTotalItems] = useState(0);
   const [loading, setLoading] = useState(true);
   const [warehouses, setWarehouses] = useState([]);
-  const [warehouseFilter, setWarehouseFilter] = useState('');
+  const [warehouseFilter, setWarehouseFilter] = useState(() => searchParams.get('warehouse') || '');
   // Một số kho hàng trùng tên (do mở rộng thêm kho mới), nên chỉ hiển thị mỗi tên 1 lần trên bộ lọc
   const uniqueWarehouseNames = useMemo(
     () => Array.from(new Set(warehouses.map(w => w.warehouseName))),
     [warehouses]
   );
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(() => searchParams.get('lot') || '');
   // Từ khóa thực sự dùng để gọi API — chỉ cập nhật khi người dùng bấm nút "Tìm kiếm"
   // (hoặc Enter), tránh gọi API GetReceiptEntriesByLotNumber liên tục theo từng ký tự gõ.
-  const [appliedSearchTerm, setAppliedSearchTerm] = useState('');
-  const [period, setPeriod] = useState('today');
+  const [appliedSearchTerm, setAppliedSearchTerm] = useState(() => (searchParams.get('lot') || '').trim());
+  const [period, setPeriod] = useState(() => {
+    const value = searchParams.get('period');
+    return PERIOD_OPTIONS.some((option) => option.value === value) ? value : 'today';
+  });
   const [page, setPage] = useState(1);
   const [exporting, setExporting] = useState(false);
 

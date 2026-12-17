@@ -6,6 +6,7 @@ import appReducer from './slices/appSlice';
 import themeReducer from './slices/themeSlice';
 import languageReducer from './slices/languageSlice';
 import uiReducer from './slices/uiSlice';
+import aiDraftReducer from './slices/aiDraftSlice';
 
 const store = configureStore({
   reducer: {
@@ -15,6 +16,7 @@ const store = configureStore({
     theme: themeReducer,
     language: languageReducer,
     ui: uiReducer,
+    aiDraft: aiDraftReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

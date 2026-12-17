@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { clearDraft } from '../../../../store/slices/aiDraftSlice';
 import { FaTrash } from 'react-icons/fa';
 import { AiOutlinePlus, AiOutlineUpload, AiOutlineDownload } from 'react-icons/ai';
 import SectionTitle from '../../../../common/components/Text/SectionTitle.jsx';
@@ -95,6 +97,89 @@ const CreateGoodIssue = () => {
 
     GetApi();
   }, []);
+
+  // Draft prepared by the AI assistant (prefill_issue): fill the form once the lists have loaded.
+  // Nothing is saved; the user reviews the form and submits it.
+  const draft = useSelector((state) => state.aiDraft?.draft);
+  const dispatch = useDispatch();
+  useEffect(() => {
+    if (draft?.kind !== 'issue' || !wareHouses.length) return;
+    dispatch(clearDraft());
+    const warehouse = wareHouses.find(w => w.warehouseId === draft.warehouseId);
+    if (!warehouse) {
+      setImportErrors([t('assistant.draft.warehouseMissing')]);
+      return;
+    }
+    const customer = customers.find(c => c.customerId === draft.partnerId);
+    (async () => {
+      let materials = [];
+      try {
+        materials = await materialApi.getMaterialsByWarehouseIdAndMaterialLot(warehouse.warehouseId);
+      } catch (error) {
+        console.error('Error fetching materials:', error);
+      }
+      const skipped = [];
+      const filled = [];
+      const noLot = [];
+      for (const line of draft.lines) {
+        const material = materials.find(m => m.materialId === line.materialId);
+        if (!material) {
+          skipped.push(line.materialName);
+          continue;
+        }
+        let unit = '';
+        try {
+          unit = await materialApi.getUnitByMaterialId(material.materialId);
+        } catch (error) {
+          console.error('Error fetching unit:', error);
+        }
+        let lotNumberList = [];
+        try {
+          lotNumberList = await materiaLotApi.GetLotNumbersByMaterialId(material.materialId);
+        } catch (error) {
+          console.error('Error fetching lots:', error);
+        }
+        // Quantity only makes sense against a lot that exists and has stock
+        let lotNumber = '';
+        let existingQuantity = null;
+        if (line.lotNumber && lotNumberList.includes(line.lotNumber)) {
+          try {
+            existingQuantity = (await materiaLotApi.GetQuantityByMaterialLotId(line.lotNumber)).availableQuantity;
+            lotNumber = line.lotNumber;
+          } catch (error) {
+            console.error('Error fetching lot quantity:', error);
+          }
+        }
+        if (!lotNumber) {
+          noLot.push(material.materialName);
+        }
+        filled.push({
+          id: `row-${++rowIdCounter}`,
+          materialName: material.materialName,
+          materialId: material.materialId,
+          unit,
+          lotNumberList,
+          purchaseOrderNumber: lotNumber,
+          existingQuantity,
+          requestedQuantity: lotNumber ? String(line.quantity) : '',
+        });
+      }
+      setSelectedWarehouse(warehouse.warehouseName);
+      setSelectedZone(warehouse.warehouseId);
+      setMaterialsList(materials);
+      setSelectedCustomer(customer ? customer.customerName : null);
+      setRows(filled.length ? filled : [createEmptyRow()]);
+      setFieldErrors({});
+      setRowErrors({});
+      setHasSubmitted(false);
+      const problems = [];
+      if (skipped.length) problems.push(t('assistant.draft.skipped', { names: skipped.join(', ') }));
+      if (noLot.length) problems.push(t('assistant.draft.noLot', { names: noLot.join(', ') }));
+      setImportErrors(problems.length ? problems : null);
+      setImportNotice(filled.length ? t('assistant.draft.applied', { count: filled.length }) : null);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft, wareHouses, customers]);
 
   // Khi đổi Kho hàng, tự động chọn Mã kho hàng đầu tiên thuộc kho đó và loại bỏ
   // các mã thuộc kho khác khỏi combo box Mã kho hàng (xem renderOptions bên dưới).

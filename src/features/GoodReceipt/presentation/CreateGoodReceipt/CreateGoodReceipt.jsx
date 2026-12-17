@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { clearDraft } from '../../../../store/slices/aiDraftSlice';
 import { FaTrash } from 'react-icons/fa';
 import { AiOutlinePlus, AiOutlineUpload, AiOutlineDownload } from 'react-icons/ai';
 import SectionTitle from '../../../../common/components/Text/SectionTitle.jsx';
@@ -96,6 +98,64 @@ const CreateGoodReceipt = () => {
 
     GetApi();
   }, []);
+
+  // Draft prepared by the AI assistant (prefill_receipt): fill the form once the lists have loaded.
+  // Nothing is saved; the user reviews the form and submits it.
+  const draft = useSelector((state) => state.aiDraft?.draft);
+  const dispatch = useDispatch();
+  useEffect(() => {
+    if (draft?.kind !== 'receipt' || !wareHouses.length) return;
+    dispatch(clearDraft());
+    const warehouse = wareHouses.find(w => w.warehouseId === draft.warehouseId);
+    if (!warehouse) {
+      setImportErrors([t('assistant.draft.warehouseMissing')]);
+      return;
+    }
+    const supplier = suppliers.find(s => s.supplierId === draft.partnerId);
+    (async () => {
+      let materials = [];
+      try {
+        materials = await materialApi.getMaterialsByWarehouseId(warehouse.warehouseId);
+      } catch (error) {
+        console.error('Error fetching materials:', error);
+      }
+      const skipped = [];
+      const filled = [];
+      for (const line of draft.lines) {
+        const material = materials.find(m => m.materialId === line.materialId);
+        if (!material) {
+          skipped.push(line.materialName);
+          continue;
+        }
+        let unit = '';
+        try {
+          unit = await materialApi.getUnitByMaterialId(material.materialId);
+        } catch (error) {
+          console.error('Error fetching unit:', error);
+        }
+        filled.push({
+          id: `row-${++rowIdCounter}`,
+          materialName: material.materialName,
+          materialId: material.materialId,
+          unit,
+          lotNumber: line.lotNumber,
+          importedQuantity: String(line.quantity),
+        });
+      }
+      setSelectedWarehouse(warehouse.warehouseName);
+      setSelectedZone(warehouse.warehouseId);
+      setMaterialsList(materials);
+      setMaterialOptionNames(materials.map(m => m.materialName));
+      setSelectedSupplier(supplier ? supplier.supplierName : null);
+      setRows(filled.length ? filled : [createEmptyRow()]);
+      setFieldErrors({});
+      setRowErrors({});
+      setHasSubmitted(false);
+      setImportErrors(skipped.length ? [t('assistant.draft.skipped', { names: skipped.join(', ') })] : null);
+      setImportNotice(filled.length ? t('assistant.draft.applied', { count: filled.length }) : null);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft, wareHouses, suppliers]);
 
   // Khi đổi Kho hàng, tự động chọn Mã kho hàng đầu tiên thuộc kho đó và loại bỏ
   // các mã thuộc kho khác khỏi combo box Mã kho hàng (xem renderOptions bên dưới).

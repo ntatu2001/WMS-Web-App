@@ -21,6 +21,7 @@ const TOOLS = [
     'search_locations', 'get_location_history', 'get_stock_summary',
     'get_lot_info', 'find_lots', 'get_lot_history',
     'inventory_movement_report', 'search_stock_takes', 'navigate',
+    'apply_filter', 'prefill_receipt', 'prefill_issue',
 ];
 
 const MessageList = ({ messages, suggestions, onSuggest }) => {
@@ -70,7 +71,7 @@ const MessageList = ({ messages, suggestions, onSuggest }) => {
                         {message.error && <div className={styles.error} role="alert">{message.error}</div>}
                         {message.actions?.map((action) => (
                             <div key={action.id} className={styles.actionNote}>
-                                {t(`assistant.action.${action.type}.${action.result}`)}
+                                {t(`assistant.action.${action.result === 'done' ? action.type : action.result}`)}
                             </div>
                         ))}
                         <SourceList sources={message.sources} />

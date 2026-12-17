@@ -46,13 +46,23 @@ export default {
       inventory_movement_report: 'Đang lập báo cáo xuất nhập tồn...',
       search_stock_takes: 'Đang tra phiếu kiểm kê...',
       navigate: 'Đang mở màn hình...',
+      apply_filter: 'Đang áp dụng bộ lọc...',
+      prefill_receipt: 'Đang điền sẵn phiếu nhập...',
+      prefill_issue: 'Đang điền sẵn phiếu xuất...',
     },
     action: {
-      navigate: {
-        done: 'Đã mở màn hình theo yêu cầu.',
-        denied: 'Tài khoản của bạn không mở được màn hình này.',
-        unsupported: 'Không mở được màn hình này.',
-      },
+      navigate: 'Đã mở màn hình theo yêu cầu.',
+      apply_filter: 'Đã áp dụng bộ lọc trong danh sách phiếu.',
+      prefill_receipt: 'Đã điền sẵn phiếu nhập. Hãy kiểm tra rồi bấm lưu.',
+      prefill_issue: 'Đã điền sẵn phiếu xuất. Hãy kiểm tra rồi bấm lưu.',
+      denied: 'Tài khoản của bạn không thực hiện được thao tác này.',
+      unsupported: 'Không thực hiện được thao tác này.',
+    },
+    draft: {
+      applied: 'Trợ lý đã điền sẵn {count} dòng. Hãy kiểm tra trước khi lưu.',
+      skipped: 'Bỏ qua vì không thuộc kho này: {names}',
+      noLot: 'Chưa chọn lô cho: {names}',
+      warehouseMissing: 'Không tìm thấy kho trợ lý đã chọn.',
     },
     docs: {
       confirmReplace: 'Đã có tài liệu "{name}". Tải lên sẽ thay bản cũ. Tiếp tục?',

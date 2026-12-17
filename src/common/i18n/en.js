@@ -45,13 +45,23 @@ export default {
       inventory_movement_report: 'Building the movement report...',
       search_stock_takes: 'Looking up stock takes...',
       navigate: 'Opening the screen...',
+      apply_filter: 'Applying the filter...',
+      prefill_receipt: 'Preparing the receipt...',
+      prefill_issue: 'Preparing the issue...',
     },
     action: {
-      navigate: {
-        done: 'Opened the screen you asked for.',
-        denied: 'Your account cannot open this screen.',
-        unsupported: 'Cannot open this screen.',
-      },
+      navigate: 'Opened the screen you asked for.',
+      apply_filter: 'Applied the filter to the order list.',
+      prefill_receipt: 'Receipt form prefilled. Review it, then save.',
+      prefill_issue: 'Issue form prefilled. Review it, then save.',
+      denied: 'Your account cannot do this.',
+      unsupported: 'Cannot do this.',
+    },
+    draft: {
+      applied: 'The assistant filled {count} line(s). Review before saving.',
+      skipped: 'Skipped, not in this warehouse: {names}',
+      noLot: 'No lot chosen yet for: {names}',
+      warehouseMissing: 'The warehouse chosen by the assistant was not found.',
     },
     docs: {
       confirmReplace: '"{name}" already exists. Uploading replaces it. Continue?',

@@ -9,6 +9,7 @@ import appReducer from '../store/slices/appSlice';
 import themeReducer from '../store/slices/themeSlice';
 import languageReducer from '../store/slices/languageSlice';
 import uiReducer from '../store/slices/uiSlice';
+import aiDraftReducer from '../store/slices/aiDraftSlice';
 
 // Store Redux mới cho mỗi test, cùng shape reducer với src/store/store.js.
 // Dùng preloadedState để set thẳng auth.isLogin/roles/... thay vì phải seed
@@ -21,6 +22,7 @@ export function createTestStore(preloadedState) {
       theme: themeReducer,
       language: languageReducer,
       ui: uiReducer,
+      aiDraft: aiDraftReducer,
     },
     preloadedState,
     middleware: (getDefaultMiddleware) =>
