@@ -49,6 +49,7 @@ export default {
       apply_filter: 'Đang áp dụng bộ lọc...',
       prefill_receipt: 'Đang điền sẵn phiếu nhập...',
       prefill_issue: 'Đang điền sẵn phiếu xuất...',
+      update_lot_status: 'Đang chuẩn bị thay đổi trạng thái lô...',
     },
     action: {
       navigate: 'Đã mở màn hình theo yêu cầu.',
@@ -57,6 +58,23 @@ export default {
       prefill_issue: 'Đã điền sẵn phiếu xuất. Hãy kiểm tra rồi bấm lưu.',
       denied: 'Tài khoản của bạn không thực hiện được thao tác này.',
       unsupported: 'Không thực hiện được thao tác này.',
+    },
+    confirm: {
+      title: 'Xác nhận thay đổi',
+      lot: {
+        receipt: 'Đổi trạng thái lô nhập {lot} của phiếu {order} từ "{from}" sang "{to}".',
+        issue: 'Đổi trạng thái lô xuất {lot} của phiếu {order} từ "{from}" sang "{to}".',
+      },
+      effect: {
+        receipt: 'Hoàn thành sẽ đưa lô này vào tồn kho.',
+        issue: 'Hoàn thành sẽ trừ tồn kho của lô này.',
+      },
+      confirm: 'Xác nhận',
+      cancel: 'Hủy',
+      running: 'Đang thực hiện...',
+      succeeded: 'Đã cập nhật. Tải lại danh sách phiếu để thấy trạng thái mới.',
+      cancelled: 'Đã hủy, không có gì thay đổi.',
+      failed: 'Không cập nhật được.',
     },
     draft: {
       applied: 'Trợ lý đã điền sẵn {count} dòng. Hãy kiểm tra trước khi lưu.',

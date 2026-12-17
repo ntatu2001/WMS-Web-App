@@ -1,6 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
-import { runUiAction } from './registry';
+import receiptLotApi from '../../../api/receiptLotApi';
+import issueLotApi from '../../../api/issueLotApi';
+import { runUiAction, confirmUiAction } from './registry';
 import { setDraft } from '../../../store/slices/aiDraftSlice';
+
+vi.mock('../../../api/receiptLotApi', () => ({ default: { updateReceiptLotStatus: vi.fn() } }));
+vi.mock('../../../api/issueLotApi', () => ({ default: { updateIssueLotStatus: vi.fn() } }));
 
 const navigateAction = (path) => ({ id: 'a1', type: 'navigate', version: 1, params: { path } });
 
@@ -76,5 +81,49 @@ describe('runUiAction', () => {
         }
         expect(navigate).not.toHaveBeenCalled();
         expect(dispatch).not.toHaveBeenCalled();
+    });
+
+    describe('thay đổi cần xác nhận', () => {
+        const lotAction = (overrides = {}, flag = false) => ({
+            id: 'w1', type: 'update_lot_status', version: 1, requiresConfirmation: flag,
+            params: { kind: 'receipt', orderId: 'PN1', lotNumber: 'L1', lotId: 'L1', from: 'InProgress', status: 'Done', ...overrides },
+        });
+
+        it('chỉ trả về pending, chưa gọi API nào, bất kể cờ requiresConfirmation', () => {
+            const context = { navigate: vi.fn(), roles: ['Manager'], dispatch: vi.fn() };
+            expect(runUiAction(lotAction({}, false), context)).toBe('pending');
+            expect(receiptLotApi.updateReceiptLotStatus).not.toHaveBeenCalled();
+            expect(issueLotApi.updateIssueLotStatus).not.toHaveBeenCalled();
+        });
+
+        it('từ chối Staff và tham số sai', () => {
+            expect(runUiAction(lotAction(), { roles: ['Staff'] })).toBe('denied');
+            expect(runUiAction(lotAction({ status: 'IsBlocked' }), { roles: ['Admin'] })).toBe('unsupported');
+            expect(runUiAction(lotAction({ kind: 'transfer' }), { roles: ['Admin'] })).toBe('unsupported');
+        });
+
+        it('xác nhận phiếu nhập gọi đúng API của lô nhập', async () => {
+            receiptLotApi.updateReceiptLotStatus.mockResolvedValue(true);
+            const result = await confirmUiAction(lotAction(), { roles: ['Manager'] });
+            expect(result.status).toBe('succeeded');
+            expect(receiptLotApi.updateReceiptLotStatus).toHaveBeenCalledWith({ receiptLotId: 'L1', receiptLotStatus: 'Done' });
+        });
+
+        it('xác nhận phiếu xuất gọi đúng API của lô xuất', async () => {
+            issueLotApi.updateIssueLotStatus.mockResolvedValue(true);
+            const action = lotAction({ kind: 'issue', lotId: 'IL9' });
+            expect((await confirmUiAction(action, { roles: ['Admin'] })).status).toBe('succeeded');
+            expect(issueLotApi.updateIssueLotStatus).toHaveBeenCalledWith({ issueLotId: 'IL9', issueLotStatus: 'Done' });
+        });
+
+        it('báo thất bại khi backend từ chối hoặc báo lỗi, và không chạy khi thiếu quyền', async () => {
+            receiptLotApi.updateReceiptLotStatus.mockResolvedValueOnce(false);
+            expect((await confirmUiAction(lotAction(), { roles: ['Manager'] })).status).toBe('failed');
+            receiptLotApi.updateReceiptLotStatus.mockRejectedValueOnce({ response: { data: { message: 'Lot is Done' } } });
+            expect(await confirmUiAction(lotAction(), { roles: ['Manager'] })).toEqual({ status: 'failed', detail: 'Lot is Done' });
+            receiptLotApi.updateReceiptLotStatus.mockClear();
+            expect((await confirmUiAction(lotAction(), { roles: ['Staff'] })).status).toBe('failed');
+            expect(receiptLotApi.updateReceiptLotStatus).not.toHaveBeenCalled();
+        });
     });
 });

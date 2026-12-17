@@ -48,6 +48,7 @@ export default {
       apply_filter: 'Applying the filter...',
       prefill_receipt: 'Preparing the receipt...',
       prefill_issue: 'Preparing the issue...',
+      update_lot_status: 'Preparing the lot status change...',
     },
     action: {
       navigate: 'Opened the screen you asked for.',
@@ -56,6 +57,23 @@ export default {
       prefill_issue: 'Issue form prefilled. Review it, then save.',
       denied: 'Your account cannot do this.',
       unsupported: 'Cannot do this.',
+    },
+    confirm: {
+      title: 'Confirm change',
+      lot: {
+        receipt: 'Change receipt lot {lot} of order {order} from "{from}" to "{to}".',
+        issue: 'Change issue lot {lot} of order {order} from "{from}" to "{to}".',
+      },
+      effect: {
+        receipt: 'Marking it Done adds this lot to stock.',
+        issue: 'Marking it Done deducts this lot from stock.',
+      },
+      confirm: 'Confirm',
+      cancel: 'Cancel',
+      running: 'Working...',
+      succeeded: 'Updated. Reload the order list to see the new status.',
+      cancelled: 'Cancelled, nothing changed.',
+      failed: 'Could not update.',
     },
     draft: {
       applied: 'The assistant filled {count} line(s). Review before saving.',

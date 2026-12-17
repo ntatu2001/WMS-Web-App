@@ -22,6 +22,10 @@ const aiApi = {
     getMessages: (id) => axiosClient.get(`api/v1/conversations/${id}/messages`, ai()),
     deleteConversation: (id) => axiosClient.delete(`api/v1/conversations/${id}`, ai()),
 
+    // Tell the AI service what the user decided about a confirmed action (audit only)
+    reportActionOutcome: (id, status, detail) =>
+        axiosClient.post(`api/v1/actions/${id}/outcome`, { status, detail }, ai()),
+
     listDocuments: () => axiosClient.get('api/v1/ingestion/documents', ai()),
     uploadDocument: (file, title) => {
         const form = new FormData();

@@ -7,7 +7,7 @@ import aiApi from '../../api/aiApi';
 import useTranslation from '../../common/hooks/useTranslation';
 import ChatInput from './ChatInput';
 import MessageList from './MessageList';
-import { runUiAction } from './actions/registry';
+import { confirmUiAction, runUiAction } from './actions/registry';
 import styles from './Assistant.module.scss';
 
 // Gắn trong MainLayout: giữ hội thoại khi chuyển trang và tự huỷ khi đăng xuất.
@@ -36,6 +36,29 @@ const ChatWidget = () => {
         setMessages((current) => current.map((m) => (m.key === key ? { ...m, ...change(m) } : m)));
     };
 
+    const updateAction = (id, patch) => {
+        setMessages((current) => current.map((m) => (
+            m.actions?.some((a) => a.id === id)
+                ? { ...m, actions: m.actions.map((a) => (a.id === id ? { ...a, ...patch } : a)) }
+                : m
+        )));
+    };
+
+    // The audit report is best effort: the change itself has already succeeded or failed
+    const report = (id, status, detail) => aiApi.reportActionOutcome(id, status, detail).catch(() => {});
+
+    const handleConfirmAction = async (action) => {
+        updateAction(action.id, { result: 'running' });
+        const outcome = await confirmUiAction(action, { roles });
+        updateAction(action.id, { result: outcome.status, detail: outcome.status === 'failed' ? outcome.detail : undefined });
+        report(action.id, outcome.status, outcome.detail);
+    };
+
+    const handleCancelAction = (action) => {
+        updateAction(action.id, { result: 'cancelled' });
+        report(action.id, 'cancelled', null);
+    };
+
     const handleSend = async (text) => {
         const answerKey = nextKey();
         setNotice('');
@@ -62,7 +85,9 @@ const ChatWidget = () => {
                 ));
             } else if (event === 'ui_action') {
                 const result = runUiAction(data, { navigate, roles, dispatch });
-                updateAnswer(answerKey, (m) => ({ actions: [...m.actions, { id: data.id, type: data.type, result }] }));
+                updateAnswer(answerKey, (m) => ({
+                    actions: [...m.actions, { id: data.id, type: data.type, params: data.params, result }],
+                }));
             } else if (event === 'done') {
                 finished = true;
             } else if (event === 'error') {
@@ -201,6 +226,8 @@ const ChatWidget = () => {
                 </ul>
             ) : (
                 <MessageList
+                    onConfirmAction={handleConfirmAction}
+                    onCancelAction={handleCancelAction}
                     messages={messages}
                     suggestions={(canAskOrders ? ['procedure', 'orders', 'statistics'] : ['procedure', 'safety'])
                         .map((key) => t(`assistant.suggestions.${key}`))}
