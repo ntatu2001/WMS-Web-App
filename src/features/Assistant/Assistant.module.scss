@@ -297,6 +297,12 @@ $gradient: linear-gradient(135deg, v.$color-teal-dark, v.$color-navy-deep);
     color: v.$color-text-muted;
 }
 
+.actionNote {
+    margin-top: 6px;
+    font-size: 12px;
+    color: v.$color-text-muted;
+}
+
 .dots {
     display: inline-flex;
     gap: 3px;

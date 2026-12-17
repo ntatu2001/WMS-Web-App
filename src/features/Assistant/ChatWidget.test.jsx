@@ -7,6 +7,7 @@ import aiApi from '../../api/aiApi';
 import ChatWidget from './ChatWidget';
 
 vi.mock('../../api/aiApi', () => ({
+    isAiEnabled: () => false,
     default: {
         streamChat: vi.fn(),
         listConversations: vi.fn(),
@@ -59,6 +60,18 @@ describe('ChatWidget', () => {
 
         await screen.findByText(/xong/);
         expect(document.querySelector('img')).toBeNull();
+    });
+
+    it('thực thi action điều hướng do AI gửi và báo lại cho người dùng', async () => {
+        aiApi.streamChat.mockImplementation(emit(
+            ['ui_action', { id: 'a1', type: 'navigate', version: 1, params: { path: '/goodreceipt' } }],
+            ['delta', { text: 'Đã mở.' }],
+            ['done', { messageId: 1 }],
+        ));
+
+        await ask('mở trang nhập kho');
+
+        expect(await screen.findByText('Đã mở màn hình theo yêu cầu.')).toBeInTheDocument();
     });
 
     it('báo lỗi khi bị giới hạn số câu hỏi', async () => {

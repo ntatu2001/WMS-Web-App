@@ -1,16 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import { AiOutlineClose, AiOutlineDelete, AiOutlineHistory, AiOutlineMessage, AiOutlinePlus } from 'react-icons/ai';
 import { BsRobot } from 'react-icons/bs';
 import aiApi from '../../api/aiApi';
 import useTranslation from '../../common/hooks/useTranslation';
 import ChatInput from './ChatInput';
 import MessageList from './MessageList';
+import { runUiAction } from './actions/registry';
 import styles from './Assistant.module.scss';
 
 // Gắn trong MainLayout: giữ hội thoại khi chuyển trang và tự huỷ khi đăng xuất.
 const ChatWidget = () => {
     const { t } = useTranslation();
+    const navigate = useNavigate();
+    const roles = useSelector((state) => state.auth.roles);
     // Staff chỉ hỏi được tài liệu nên không gợi ý câu hỏi về phiếu
     const canAskOrders = useSelector((state) => state.auth.roles.some((r) => r === 'Admin' || r === 'Manager'));
     const [isOpen, setIsOpen] = useState(false);
@@ -37,7 +41,7 @@ const ChatWidget = () => {
         setMessages((current) => [
             ...current,
             { key: nextKey(), role: 'user', content: text },
-            { key: answerKey, role: 'assistant', content: '', sources: [], pending: true },
+            { key: answerKey, role: 'assistant', content: '', sources: [], actions: [], pending: true },
         ]);
         setIsStreaming(true);
         const controller = new AbortController();
@@ -55,6 +59,9 @@ const ChatWidget = () => {
                 updateAnswer(answerKey, (m) => (
                     m.sources.some((s) => s.source === data.source) ? {} : { sources: [...m.sources, data] }
                 ));
+            } else if (event === 'ui_action') {
+                const result = runUiAction(data, { navigate, roles });
+                updateAnswer(answerKey, (m) => ({ actions: [...m.actions, { id: data.id, type: data.type, result }] }));
             } else if (event === 'done') {
                 finished = true;
             } else if (event === 'error') {

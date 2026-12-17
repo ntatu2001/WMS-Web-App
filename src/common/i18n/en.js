@@ -44,6 +44,14 @@ export default {
       get_lot_history: 'Reading lot history...',
       inventory_movement_report: 'Building the movement report...',
       search_stock_takes: 'Looking up stock takes...',
+      navigate: 'Opening the screen...',
+    },
+    action: {
+      navigate: {
+        done: 'Opened the screen you asked for.',
+        denied: 'Your account cannot open this screen.',
+        unsupported: 'Cannot open this screen.',
+      },
     },
     docs: {
       confirmReplace: '"{name}" already exists. Uploading replaces it. Continue?',

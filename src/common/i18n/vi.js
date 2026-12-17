@@ -45,6 +45,14 @@ export default {
       get_lot_history: 'Đang xem lịch sử lô...',
       inventory_movement_report: 'Đang lập báo cáo xuất nhập tồn...',
       search_stock_takes: 'Đang tra phiếu kiểm kê...',
+      navigate: 'Đang mở màn hình...',
+    },
+    action: {
+      navigate: {
+        done: 'Đã mở màn hình theo yêu cầu.',
+        denied: 'Tài khoản của bạn không mở được màn hình này.',
+        unsupported: 'Không mở được màn hình này.',
+      },
     },
     docs: {
       confirmReplace: 'Đã có tài liệu "{name}". Tải lên sẽ thay bản cũ. Tiếp tục?',
