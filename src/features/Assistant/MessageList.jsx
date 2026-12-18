@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import clsx from 'clsx';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { BsRobot } from 'react-icons/bs';
 import useTranslation from '../../common/hooks/useTranslation';
 import SourceList from './SourceList';
@@ -9,7 +10,28 @@ import styles from './Assistant.module.scss';
 
 // react-markdown không render HTML thô. Bỏ thêm ảnh: URL ảnh do nội dung tài liệu chèn vào
 // có thể gửi dữ liệu ra ngoài ngay khi hiển thị.
+// Trạng thái trong ô bảng được tô thành nhãn màu để dễ quét. Chỉ khớp nguyên văn cả ô,
+// nên không ảnh hưởng tới các ô dữ liệu khác.
+const STATUS_TONE = {
+    'hoàn thành': 'success', 'khớp': 'success', 'đang chứa hàng': 'success',
+    'đang thực hiện': 'info', 'được phân bổ': 'info',
+    'chờ xử lý': 'warning', 'tạm hoãn': 'warning', 'thiếu': 'warning', 'dư': 'warning',
+    'đã hủy': 'error', 'bị chặn': 'error', 'đã đầy': 'error',
+};
+
+const textOf = (node) => (Array.isArray(node) ? node.map(textOf).join('') : (typeof node === 'string' ? node : ''));
+
+const Cell = ({ children }) => {
+    const tone = STATUS_TONE[textOf(children).trim().toLowerCase()];
+    return (
+        <td>
+            {tone ? <span className={clsx(styles.badge, styles[`badge-${tone}`])}>{children}</span> : children}
+        </td>
+    );
+};
+
 const markdownComponents = {
+    td: Cell,
     a: ({ href, title, children }) => (
         <a href={href} title={title} target="_blank" rel="noopener noreferrer">{children}</a>
     ),
@@ -60,7 +82,7 @@ const MessageList = ({ messages, suggestions, onSuggest, onConfirmAction, onCanc
                         {message.role === 'user' ? (
                             message.content
                         ) : (
-                            <ReactMarkdown disallowedElements={['img']} components={markdownComponents}>
+                            <ReactMarkdown remarkPlugins={[remarkGfm]} disallowedElements={['img']} components={markdownComponents}>
                                 {message.content}
                             </ReactMarkdown>
                         )}
