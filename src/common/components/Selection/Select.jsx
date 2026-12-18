@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import ReactSelect from 'react-select';
 import styles from './Selection.module.scss';
 
-const Select = ({ children, className = "", style, value, onChange, placeholder, ...props}) => {
+const Select = ({ children, className = "", style, value, onChange, placeholder, valueStyle, ...props}) => {
   // Convert children options to react-select format
   const options = [];
   let defaultValue = null;
@@ -63,6 +63,7 @@ const Select = ({ children, className = "", style, value, onChange, placeholder,
     singleValue: (provided) => ({
       ...provided,
       color: 'var(--color-text)',
+      ...valueStyle,
     }),
     input: (provided) => ({
       ...provided,
@@ -70,12 +71,16 @@ const Select = ({ children, className = "", style, value, onChange, placeholder,
     }),
     control: (provided, state) => ({
       ...provided,
-      minHeight: '40px',
+      minHeight: 'var(--control-h)',
       borderRadius: '6px',
       backgroundColor: 'var(--color-surface)',
       border: state.isFocused ? '1px solid var(--color-teal)' : '1px solid var(--color-border)',
       boxShadow: state.isFocused ? '0 0 0 2px rgba(45, 212, 191, 0.25)' : 'none',
       ...(style || {}) // Apply any custom style passed as prop
+    }),
+    dropdownIndicator: (provided) => ({
+      ...provided,
+      color: 'var(--color-text-muted)'
     }),
     placeholder: (provided) => ({
       ...provided,

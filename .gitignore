@@ -36,3 +36,7 @@ graphify-out/
 
 # Claude Code local config, skills and agents
 .claude/
+
+# Impeccable skill (installed tooling, local review output) and local Claude settings
+.impeccable/review/
+.impeccable/hook.cache.json

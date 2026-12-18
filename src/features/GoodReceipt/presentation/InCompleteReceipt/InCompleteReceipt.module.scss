@@ -1,20 +1,102 @@
-@use '../../../../common/styles/variables' as v;
+// Hai khung kẻ viền: danh sách lô bên trái, kết quả phân bổ bên phải
+.layout {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+    padding: 4px 0 24px;
 
-.divOfList {
+    // Tablet ngang trở xuống: xếp dọc để bảng kết quả đủ rộng, không bị cắt cột
+    @media (max-width: 1100px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.panel {
+    min-width: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-top: 2px solid var(--rule-strong);
+    border-radius: var(--radius-control);
+}
+
+.panelTop {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    margin-bottom: 10px;
-    border-radius: v.$radius-sm;
-    border-top: 3px solid v.$color-teal;
     padding: 14px 16px;
-    box-shadow: v.$shadow-sm;
-    background-color: v.$color-surface;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.warehouseLabel {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.sectionHead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 14px 16px;
+}
+
+.sectionTitle {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.3;
+    font-weight: 700;
+}
+
+.hint {
+    margin: -6px 16px 8px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 0;
+}
+
+// Danh sách lô: mỗi lô là một hàng kẻ, không phải thẻ
+.lotScroll {
+    max-height: calc(100vh - 340px);
+    min-height: 120px;
+    overflow-y: auto;
+    border-top: 1px solid var(--color-border);
+
+    @media (max-width: 1100px) {
+        max-height: 210px;
+    }
+}
+
+.lotRow {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--color-border);
+
+    &:last-child {
+        border-bottom: 0;
+    }
+}
+
+.lotHead {
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
 .lotCode {
+    flex: 1;
+    font-size: 15px;
     font-weight: 700;
-    color: v.$color-text;
 }
 
 .lotCheckbox {
@@ -23,34 +105,174 @@
     flex-shrink: 0;
     appearance: none;
     -webkit-appearance: none;
-    border: 1.5px solid v.$color-teal-dark;
+    border: 1.5px solid var(--color-teal-dark);
     border-radius: 50%;
     cursor: pointer;
-    background-color: v.$color-surface;
+    background-color: var(--color-surface);
 
     &:checked {
-        background-color: v.$color-teal-dark;
-        border-color: v.$color-teal-dark;
+        background-color: var(--color-teal-dark);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--color-teal-dark);
+        outline-offset: 2px;
     }
 }
 
-.resultTableWrapper {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+.floorTag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface-2);
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
-.resultTableWrapper thead th {
-    position: sticky;
-    top: 0;
-    z-index: 1;
+.floorDot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.lotName {
+    padding-left: 28px;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.lotMeta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 12px;
+    margin: 0;
+    padding-left: 28px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+
+    div {
+        display: flex;
+        gap: 6px;
+    }
+
+    dt {
+        font-weight: 400;
+    }
+
+    dd {
+        margin: 0;
+        color: var(--color-text);
+        font-weight: 600;
+    }
+}
+
+// Bảng kết quả: cột tên co giãn, các cột còn lại hẹp để không phải cuộn ngang
+.tableScroll {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th {
+        padding: 10px 8px;
+        border-top: 1px solid var(--color-border);
+        border-bottom: 1px solid var(--rule-strong);
+        background: var(--color-surface-2);
+        color: var(--color-text-muted);
+        font-size: 13px;
+        font-weight: 600;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    td {
+        padding: 8px;
+        border-bottom: 1px solid var(--color-border);
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    tbody tr:hover {
+        background: var(--color-accent-soft);
+    }
+}
+
+.colNo { width: 44px; text-align: center !important; }
+.colLoc { width: 168px; }
+.colLot { width: 96px; }
+.colQty { width: 120px; }
+.colDel { width: 48px; }
+
+.num {
+    color: var(--color-text-muted);
+    text-align: center;
+}
+
+.locCell {
+    padding-left: 12px;
+}
+
+.prodName {
+    line-height: 1.35;
+}
+
+.prodCode {
+    color: var(--color-text-muted);
+    font-size: 12.5px;
+}
+
+.cellInput {
+    width: 100%;
+    min-height: var(--control-h);
+    padding: 0 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 14px;
+
+    &:focus {
+        outline: 2px solid var(--color-teal-dark);
+        outline-offset: -1px;
+    }
+}
+
+.qtyInput {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.deleteBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-text-muted);
+
+    &:hover {
+        background: var(--color-surface-2);
+        color: var(--status-error);
+    }
 }
 
 .emptyState {
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 120px;
-    color: v.$color-text-muted;
+    height: 140px;
+    color: var(--color-text-muted);
     text-align: center;
     padding: 0 16px;
+    border-top: 1px solid var(--color-border);
 }
