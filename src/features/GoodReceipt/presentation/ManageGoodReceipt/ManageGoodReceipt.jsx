@@ -359,14 +359,14 @@ const ManageGoodReceipt = () => {
               <tbody>
                 {receiptEntries.map((item, index) => (
                   <tr key={item.inventoryReceiptEntryId || index}>
-                    <td className={styles.colNo}>{(page - 1) * PAGE_SIZE + index + 1}</td>
-                    <td>{item.materialName}</td>
-                    <td>{item.materialId}</td>
-                    <td>{item.lotNumber}</td>
-                    <td className={styles.num}>{item.receiptLot?.importedQuantity}</td>
-                    <td>{formatDate(item.receiptDate, lang)}</td>
-                    <td>{item.warehouseName}</td>
-                    <td>
+                    <td data-label={t('receipt.colNo')} className={styles.colNo}>{(page - 1) * PAGE_SIZE + index + 1}</td>
+                    <td data-label={t('receipt.colProductName')}>{item.materialName}</td>
+                    <td data-label={t('receipt.colProductId')}>{item.materialId}</td>
+                    <td data-label={t('receipt.colLotOrPo')}>{item.lotNumber}</td>
+                    <td data-label={t('receipt.colReceiptQtyManage')} className={styles.num}>{item.receiptLot?.importedQuantity}</td>
+                    <td data-label={t('receipt.colReceiptDate')}>{formatDate(item.receiptDate, lang)}</td>
+                    <td data-label={t('receipt.colWarehouse')}>{item.warehouseName}</td>
+                    <td data-label={t('receipt.colProgress')}>
                       {item.receiptLot && (
                         <ReceiptProgress
                           item={{

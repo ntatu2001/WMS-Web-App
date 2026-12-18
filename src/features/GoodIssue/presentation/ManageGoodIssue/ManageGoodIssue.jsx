@@ -355,14 +355,14 @@ const ManageGoodIssue = () => {
               <tbody>
                 {issueEntries.map((item, index) => (
                   <tr key={item.inventoryIssueEntryId || index}>
-                    <td className={styles.colNo}>{(page - 1) * PAGE_SIZE + index + 1}</td>
-                    <td>{item.materialName}</td>
-                    <td>{item.materialId}</td>
-                    <td>{item.lotNumber}</td>
-                    <td className={styles.num}>{item.issueLot?.requestedQuantity}</td>
-                    <td>{formatDate(item.issueDate, lang)}</td>
-                    <td>{item.warehouseName}</td>
-                    <td>
+                    <td data-label={t('issue.colNo')} className={styles.colNo}>{(page - 1) * PAGE_SIZE + index + 1}</td>
+                    <td data-label={t('issue.colProductName')}>{item.materialName}</td>
+                    <td data-label={t('issue.colProductId')}>{item.materialId}</td>
+                    <td data-label={t('issue.colLotOrPo')}>{item.lotNumber}</td>
+                    <td data-label={t('issue.colIssueQtyManage')} className={styles.num}>{item.issueLot?.requestedQuantity}</td>
+                    <td data-label={t('issue.colIssueDate')}>{formatDate(item.issueDate, lang)}</td>
+                    <td data-label={t('issue.colWarehouse')}>{item.warehouseName}</td>
+                    <td data-label={t('issue.colProgress')}>
                       {item.issueLot && (
                         <IssueProgress
                           item={{

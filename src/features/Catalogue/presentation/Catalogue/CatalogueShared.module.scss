@@ -118,6 +118,19 @@
     min-width: 0;
 }
 
+// Điện thoại: ô chọn lọc chiếm cả hàng thay vì bị bóp còn vài ký tự.
+// !important để thắng maxWidth inline của SelectContainer.
+@media (max-width: 767px) {
+    .searchBar > div:first-child {
+        flex: 1 1 100%;
+        max-width: none !important;
+    }
+
+    .searchBar .input {
+        flex-basis: 100%;
+    }
+}
+
 .toolbarEnd {
     display: flex;
     align-items: center;

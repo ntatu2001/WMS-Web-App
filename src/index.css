@@ -9,3 +9,13 @@
     color: var(--color-text);
   }
 }
+
+/* iOS Safari tự phóng to trang khi focus vào ô nhập có font nhỏ hơn 16px.
+   !important vì mỗi module SCSS tự đặt font-size cho ô nhập của nó. */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

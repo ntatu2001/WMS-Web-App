@@ -138,3 +138,12 @@
   color: var(--color-text-muted);
   font-size: 14px;
 }
+
+// Vùng chạm tối thiểu 44px trên điện thoại
+@media (max-width: 767px) {
+  .closeButton {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+  }
+}
