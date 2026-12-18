@@ -13,6 +13,8 @@ export default {
       statistics: 'Thống kê phiếu xuất theo tháng',
     },
     open: 'Mở trợ lý',
+    minimize: 'Thu nhỏ',
+    resize: 'Đổi kích thước khung chat',
     title: 'Trợ lý kho',
     newChat: 'Hội thoại mới',
     history: 'Hội thoại gần đây',
