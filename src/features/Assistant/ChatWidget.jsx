@@ -1,16 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import { AiOutlineClose, AiOutlineDelete, AiOutlineHistory, AiOutlineMessage, AiOutlinePlus } from 'react-icons/ai';
 import { BsRobot } from 'react-icons/bs';
 import aiApi from '../../api/aiApi';
 import useTranslation from '../../common/hooks/useTranslation';
 import ChatInput from './ChatInput';
 import MessageList from './MessageList';
+import { confirmUiAction, runUiAction } from './actions/registry';
 import styles from './Assistant.module.scss';
 
 // Gắn trong MainLayout: giữ hội thoại khi chuyển trang và tự huỷ khi đăng xuất.
 const ChatWidget = () => {
     const { t } = useTranslation();
+    const navigate = useNavigate();
+    const dispatch = useDispatch();
+    const roles = useSelector((state) => state.auth.roles);
     // Staff chỉ hỏi được tài liệu nên không gợi ý câu hỏi về phiếu
     const canAskOrders = useSelector((state) => state.auth.roles.some((r) => r === 'Admin' || r === 'Manager'));
     const [isOpen, setIsOpen] = useState(false);
@@ -31,13 +36,36 @@ const ChatWidget = () => {
         setMessages((current) => current.map((m) => (m.key === key ? { ...m, ...change(m) } : m)));
     };
 
+    const updateAction = (id, patch) => {
+        setMessages((current) => current.map((m) => (
+            m.actions?.some((a) => a.id === id)
+                ? { ...m, actions: m.actions.map((a) => (a.id === id ? { ...a, ...patch } : a)) }
+                : m
+        )));
+    };
+
+    // The audit report is best effort: the change itself has already succeeded or failed
+    const report = (id, status, detail) => aiApi.reportActionOutcome(id, status, detail).catch(() => {});
+
+    const handleConfirmAction = async (action) => {
+        updateAction(action.id, { result: 'running' });
+        const outcome = await confirmUiAction(action, { roles });
+        updateAction(action.id, { result: outcome.status, detail: outcome.status === 'failed' ? outcome.detail : undefined });
+        report(action.id, outcome.status, outcome.detail);
+    };
+
+    const handleCancelAction = (action) => {
+        updateAction(action.id, { result: 'cancelled' });
+        report(action.id, 'cancelled', null);
+    };
+
     const handleSend = async (text) => {
         const answerKey = nextKey();
         setNotice('');
         setMessages((current) => [
             ...current,
             { key: nextKey(), role: 'user', content: text },
-            { key: answerKey, role: 'assistant', content: '', sources: [], pending: true },
+            { key: answerKey, role: 'assistant', content: '', sources: [], actions: [], pending: true },
         ]);
         setIsStreaming(true);
         const controller = new AbortController();
@@ -55,6 +83,11 @@ const ChatWidget = () => {
                 updateAnswer(answerKey, (m) => (
                     m.sources.some((s) => s.source === data.source) ? {} : { sources: [...m.sources, data] }
                 ));
+            } else if (event === 'ui_action') {
+                const result = runUiAction(data, { navigate, roles, dispatch });
+                updateAnswer(answerKey, (m) => ({
+                    actions: [...m.actions, { id: data.id, type: data.type, params: data.params, result }],
+                }));
             } else if (event === 'done') {
                 finished = true;
             } else if (event === 'error') {
@@ -193,6 +226,8 @@ const ChatWidget = () => {
                 </ul>
             ) : (
                 <MessageList
+                    onConfirmAction={handleConfirmAction}
+                    onCancelAction={handleCancelAction}
                     messages={messages}
                     suggestions={(canAskOrders ? ['procedure', 'orders', 'statistics'] : ['procedure', 'safety'])
                         .map((key) => t(`assistant.suggestions.${key}`))}

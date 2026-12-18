@@ -38,6 +38,8 @@ const GoodReceipt = () => {
   const roles = useSelector((state) => state.auth.roles);
   const canManage = roles.includes('Manager') || roles.includes('Admin');
   const [searchParams, setSearchParams] = useSearchParams();
+  const urlTab = searchParams.get('tab');
+  const filterKey = ['warehouse', 'period', 'lot'].map((name) => searchParams.get(name) || '').join('|');
   // Đồng bộ tab đang chọn với query param ?tab= trên URL để reload trang vẫn
   // giữ đúng tab thay vì luôn quay về "Tạo phiếu nhập kho". "viewResult" là
   // bước xem tạm trong luồng phân bổ nên không lưu vào URL.
@@ -53,6 +55,13 @@ const GoodReceipt = () => {
       setSearchParams({ tab }, { replace: true });
     }
   };
+  // The AI assistant can open a tab by changing the URL while this screen is already shown
+  useEffect(() => {
+    const allowed = urlTab === 'create' || (canManage && (urlTab === 'incomplete' || urlTab === 'manage'));
+    if (allowed) {
+      setActiveTabState((current) => (current === 'viewResult' ? current : urlTab));
+    }
+  }, [urlTab, canManage]);
   const [incompleteReceiptMounted, setIncompleteReceiptMounted] = useState(false);
   const [selectedWarehouseId, setSelectedWarehouseId] = useState(null);
   const [isComingFromViewResult, setIsComingFromViewResult] = useState(false);
@@ -197,7 +206,7 @@ const GoodReceipt = () => {
           )}
 
       {activeTab === 'create' && <CreateGoodReceipt />}
-      {activeTab === 'manage' && <ManageGoodReceipt />}
+      {activeTab === 'manage' && <ManageGoodReceipt key={filterKey} />}
       
       {/* Keep InCompleteReceipt mounted but hide it when not active */}
       {incompleteReceiptMounted && (

@@ -4,6 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import { BsRobot } from 'react-icons/bs';
 import useTranslation from '../../common/hooks/useTranslation';
 import SourceList from './SourceList';
+import ActionCard from './ActionCard';
 import styles from './Assistant.module.scss';
 
 // react-markdown không render HTML thô. Bỏ thêm ảnh: URL ảnh do nội dung tài liệu chèn vào
@@ -20,10 +21,13 @@ const TOOLS = [
     'list_warehouses', 'get_warehouse_summary', 'get_location_info',
     'search_locations', 'get_location_history', 'get_stock_summary',
     'get_lot_info', 'find_lots', 'get_lot_history',
-    'inventory_movement_report', 'search_stock_takes',
+    'inventory_movement_report', 'search_stock_takes', 'navigate',
+    'apply_filter', 'prefill_receipt', 'prefill_issue', 'update_lot_status',
 ];
 
-const MessageList = ({ messages, suggestions, onSuggest }) => {
+const CARD_STATES = ['pending', 'running', 'succeeded', 'failed', 'cancelled'];
+
+const MessageList = ({ messages, suggestions, onSuggest, onConfirmAction, onCancelAction }) => {
     const { t } = useTranslation();
     const endRef = useRef(null);
 
@@ -68,6 +72,15 @@ const MessageList = ({ messages, suggestions, onSuggest }) => {
                             </div>
                         )}
                         {message.error && <div className={styles.error} role="alert">{message.error}</div>}
+                        {message.actions?.map((action) => (
+                            CARD_STATES.includes(action.result) ? (
+                                <ActionCard key={action.id} action={action} onConfirm={onConfirmAction} onCancel={onCancelAction} />
+                            ) : (
+                                <div key={action.id} className={styles.actionNote}>
+                                    {t(`assistant.action.${action.result === 'done' ? action.type : action.result}`)}
+                                </div>
+                            )
+                        ))}
                         <SourceList sources={message.sources} />
                     </div>
                 </div>

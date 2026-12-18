@@ -151,6 +151,33 @@ describe('CreateGoodReceipt', () => {
     expect(toast.success).toHaveBeenCalledWith('Tạo phiếu nhập kho thành công!', expect.anything());
   });
 
+  it('bản nháp do trợ lý AI chuẩn bị -> điền form, bỏ dòng không thuộc kho, chưa lưu gì', async () => {
+    const draft = {
+      kind: 'receipt',
+      warehouseId: 'KHO001',
+      partnerId: 'SUP001',
+      lines: [
+        { materialId: 'SP001', materialName: 'Sản phẩm A', quantity: 7, lotNumber: 'LOT9' },
+        { materialId: 'SP999', materialName: 'Hàng lạ', quantity: 1, lotNumber: '' },
+      ],
+    };
+    const store = createTestStore({ aiDraft: { draft } });
+    render(
+      <Provider store={store}>
+        <CreateGoodReceipt />
+      </Provider>
+    );
+
+    expect(await screen.findByText(/Trợ lý đã điền sẵn 1 dòng/)).toBeInTheDocument();
+    expect(screen.getByText(/Bỏ qua vì không thuộc kho này: Hàng lạ/)).toBeInTheDocument();
+    expect(screen.getByText('Kho A')).toBeInTheDocument();
+    expect(screen.getByText('NCC A')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('LOT9')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('7')).toBeInTheDocument();
+    expect(store.getState().aiDraft.draft).toBeNull();
+    expect(inventoryReceiptApi.createReceipt).not.toHaveBeenCalled();
+  });
+
   it('submit thất bại từ API -> hiện toast lỗi, không reset form', async () => {
     parseReceiptExcel.mockResolvedValue({
       header: {

@@ -46,6 +46,9 @@ A top-level screen (e.g. `GoodReceipt.jsx`) is a tab container: it keeps the act
 ### Realtime overview
 `Dashboard.jsx` uses `useOverviewRealtime` (SignalR hub `hubs/overview`, event `overviewChanged`, which is only a signal to refetch over REST) with `usePolling` as the fallback while disconnected. See `UserGuide/Realtime_Overview_SignalR_Guide.md`.
 
+### AI assistant UI actions
+The AI service can send `ui_action` SSE events (`{ id, type, version, params, requiresConfirmation }`). `src/features/Assistant/actions/registry.js` is the allowlist: only the types listed there run, params are re-validated, and roles are checked again. Navigation, filters and form prefill run on arrival (filters travel in the URL, e.g. `?tab=manage&warehouse=&period=&lot=`; prefill goes through the `aiDraft` slice and the create forms apply it once). Types that change data (`update_lot_status`) never run on arrival: `runUiAction` returns `pending`, `ActionCard` asks the user, and only Confirm calls the backend with the user's own session. The outcome is then reported to `POST /api/v1/actions/{id}/outcome`. A new action type needs a registry entry, i18n keys in `vi.js` and `en.js`, a tool label in `MessageList.jsx`, and a change in the AI service's `app/rag/ui_tools.py`.
+
 ### i18n
 Custom, no library: `useTranslation()` returns `t('dotted.key', { vars })`; add every key to both `common/i18n/vi.js` and `en.js` (Vietnamese is the fallback). Some data values sent to the API are canonical Vietnamese strings; translate only their labels through `common/i18n/labels.js`, never the value. Exported PDF accounting documents stay in Vietnamese regardless of UI language.
 
