@@ -1,0 +1,58 @@
+name: Release
+
+# Mỗi PR được merge vào main tạo một tag v<MAJOR>.<MINOR>.<số PR> và một GitHub Release.
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+env:
+  MAJOR_MINOR: "1.1"
+
+jobs:
+  release:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          set -euo pipefail
+          TAG="v${MAJOR_MINOR}.${PR_NUMBER}"
+
+          # Chạy lại workflow thì bỏ qua nếu release đã có.
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            echo "Release $TAG already exists, skipping."
+            exit 0
+          fi
+
+          # Ghi chú: phần mô tả PR, bỏ mục Test plan/Testing và dòng "Generated with".
+          printf '%s\n' "$PR_BODY" | tr -d '\r' | awk '
+            /^#+[ ]*(Test plan|Testing|Verification)/ { skip=1; next }
+            /^#+[ ]/ { skip=0 }
+            /Generated with \[Claude Code\]/ { next }
+            !skip { print }
+          ' > body.txt
+
+          {
+            cat body.txt
+            printf '\n---\nPull request: %s by @%s\n' "$PR_URL" "$PR_AUTHOR"
+          } > notes.md
+
+          gh release create "$TAG" \
+            --repo "$REPO" \
+            --target "$MERGE_SHA" \
+            --title "$TAG - $PR_TITLE" \
+            --notes-file notes.md \
+            --latest
