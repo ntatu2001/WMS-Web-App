@@ -28,6 +28,14 @@ $solid: var(--control-solid-bg);
     &:hover {
         transform: scale(1.07);
     }
+
+    // Điện thoại: nút nhỏ hơn và sát mép hơn để ít che nội dung và nút thao tác phía dưới
+    @include bp.down(bp.$bp-tablet) {
+        right: 12px;
+        width: 48px;
+        height: 48px;
+        font-size: 22px;
+    }
 }
 
 .panel {

@@ -1,0 +1,70 @@
+// Bảng -> danh sách thẻ trên điện thoại. Mỗi <td> cần thuộc tính data-label (lấy từ tiêu đề cột
+// tương ứng); nhãn được vẽ bằng ::before nên không phải cuộn ngang để đọc đủ các cột.
+// Dùng bên trong khối của class bảng:  .table { @include st.stacked($hide-col: '.colNo'); }
+@use 'breakpoints' as bp;
+
+@mixin stacked($hide-col: null) {
+    @include bp.down(bp.$bp-tablet) {
+        // Giữ tiêu đề cho trình đọc màn hình nhưng ẩn khỏi mắt thường
+        thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+
+        tbody,
+        tr,
+        td {
+            display: block;
+        }
+
+        tbody tr {
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        td {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 16px;
+            min-width: 0 !important;
+            padding: 4px 0 !important;
+            border: 0 !important;
+            text-align: right !important;
+            white-space: normal !important;
+            overflow-wrap: anywhere;
+
+            &::before {
+                content: attr(data-label);
+                flex: 0 0 38%;
+                color: var(--color-text-muted);
+                font-size: 13px;
+                font-weight: 600;
+                text-align: left;
+                white-space: normal;
+            }
+
+            // Ô cuối (tiến độ) không còn cố định mép phải như khi bảng cuộn ngang
+            &:last-child {
+                position: static;
+                background: transparent;
+                box-shadow: none;
+            }
+        }
+
+        // Tên sản phẩm làm tiêu đề thẻ
+        td:nth-child(2) {
+            font-weight: 600;
+        }
+
+        @if $hide-col {
+            td#{$hide-col} {
+                display: none;
+            }
+        }
+    }
+}

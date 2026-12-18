@@ -1,3 +1,4 @@
+@use '../../styles/stacked-table' as st;
 // Trang Quản lý nhập/xuất kho: một khung kẻ viền gồm tiêu đề, bộ lọc, bảng, phân trang
 .page {
     padding: 4px 0 24px;
@@ -337,4 +338,9 @@
             background: var(--color-accent-soft);
         }
     }
+}
+
+// Điện thoại: mỗi dòng thành một thẻ (đặt cuối file để thắng các quy tắc bảng ở trên)
+.table {
+    @include st.stacked('.colNo');
 }

@@ -257,14 +257,14 @@ const InventoryHistory = () => {
                   <tbody>
                     {listInventoryStorage.map((item, index) => (
                       <tr key={item.id || index}>
-                        <td className={styles.colNo}>{index + 1}</td>
-                        <td>{item.locationId || "--"}</td>
-                        <td>{item.materialName || "--"}</td>
-                        <td>{item.materialId || "--"}</td>
-                        <td>{item.unitOfMeasure || "--"}</td>
-                        <td className={styles.num}>{item.previousQuantity ?? "--"}</td>
-                        <td className={styles.num}>{item.realAdjustmentQuantity ?? "--"}</td>
-                        <td className={styles.num}>{item.quantityDifference ?? "--"}</td>
+                        <td data-label={t('history.colNo')} className={styles.colNo}>{index + 1}</td>
+                        <td data-label={t('history.colLocation')}>{item.locationId || "--"}</td>
+                        <td data-label={t('history.colProductName')}>{item.materialName || "--"}</td>
+                        <td data-label={t('history.colProductId')}>{item.materialId || "--"}</td>
+                        <td data-label={t('history.colUom')}>{item.unitOfMeasure || "--"}</td>
+                        <td data-label={t('history.colOnHand')} className={styles.num}>{item.previousQuantity ?? "--"}</td>
+                        <td data-label={t('history.colActual')} className={styles.num}>{item.realAdjustmentQuantity ?? "--"}</td>
+                        <td data-label={t('history.colDiff')} className={styles.num}>{item.quantityDifference ?? "--"}</td>
                       </tr>
                     ))}
                   </tbody>

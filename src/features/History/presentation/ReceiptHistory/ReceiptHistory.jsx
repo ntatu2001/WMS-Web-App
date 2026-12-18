@@ -275,12 +275,12 @@ const ReceiptHistory = () => {
                   <tbody>
                     {listReceiptStorage.map((item, index) => (
                       <tr key={item.id || index}>
-                        <td className={styles.colNo}>{index + 1}</td>
-                        <td>{item.materialName || "--"}</td>
-                        <td>{item.materialId || "--"}</td>
-                        <td>{item.unitOfMeasure || "--"}</td>
-                        <td>{item.locationId || "--"}</td>
-                        <td className={styles.num}>{item.importedQuantity || "--"}</td>
+                        <td data-label={t('history.colNo')} className={styles.colNo}>{index + 1}</td>
+                        <td data-label={t('history.colProductName')}>{item.materialName || "--"}</td>
+                        <td data-label={t('history.colProductId')}>{item.materialId || "--"}</td>
+                        <td data-label={t('history.colUom')}>{item.unitOfMeasure || "--"}</td>
+                        <td data-label={t('history.colLocation')}>{item.locationId || "--"}</td>
+                        <td data-label={t('history.colReceivedQty')} className={styles.num}>{item.importedQuantity || "--"}</td>
                       </tr>
                     ))}
                   </tbody>
