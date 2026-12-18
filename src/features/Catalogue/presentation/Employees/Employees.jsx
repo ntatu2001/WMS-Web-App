@@ -19,13 +19,15 @@ import Pagination from '../../../../common/components/Pagination/Pagination.jsx'
 import { AiOutlineDownload } from 'react-icons/ai';
 import { exportTableToExcel, excelStamp } from '../../../../common/utils/exportTableToExcel.js';
 import useTranslation from '../../../../common/hooks/useTranslation';
-import styles from './Employees.module.scss';
+import styles from '../Catalogue/CatalogueShared.module.scss';
 
 const errorTextStyle = { color: 'var(--status-error)', fontSize: '12px', marginTop: '4px' };
 
 // Employee/GetAllEmployees và Employee/SearchEmployeesByEmployeeId đều hỗ trợ phân trang thật
 // (pageNumber/itemsPerPage), nên duyệt danh sách hay tìm kiếm đều chỉ tải đúng 1 trang.
 const PAGE_SIZE = 7;
+
+const noColon = (text) => text.replace(/:$/, '');
 
 const fetchEmployees = async ({ pageNumber = 1, itemsPerPage = PAGE_SIZE } = {}) => {
   try {
@@ -338,10 +340,10 @@ const Employees = () => {
           </button>
         </div>
         {!isCreateSectionHidden && (
-          <div>
+          <div className={styles.cardBody}>
             <div className={styles.fieldGrid}>
               <div className={styles.field}>
-                <Label required>{t('catalogue.employees.name')}</Label>
+                <Label required>{noColon(t('catalogue.employees.name'))}</Label>
                 <input
                   type="text"
                   name="employeeName"
@@ -353,7 +355,7 @@ const Employees = () => {
               </div>
 
               <div className={styles.field}>
-                <Label required>{t('catalogue.employees.code')}</Label>
+                <Label required>{noColon(t('catalogue.employees.code'))}</Label>
                 <input
                   type="text"
                   name="employeeId"
@@ -365,7 +367,7 @@ const Employees = () => {
               </div>
 
               <div className={styles.field}>
-                <Label required>{t('catalogue.employees.position')}</Label>
+                <Label required>{noColon(t('catalogue.employees.position'))}</Label>
                 <SelectContainer>
                   <Select
                     value={formData.employeeClassId}
@@ -381,7 +383,7 @@ const Employees = () => {
               </div>
 
               <div className={styles.field}>
-                <Label>{t('catalogue.employees.dob')}</Label>
+                <Label>{noColon(t('catalogue.employees.dob'))}</Label>
                 <input
                   type="date"
                   name="DateOfBirth"
@@ -392,7 +394,7 @@ const Employees = () => {
               </div>
 
               <div className={styles.field}>
-                <Label>{t('catalogue.employees.email')}</Label>
+                <Label>{noColon(t('catalogue.employees.email'))}</Label>
                 <input
                   type="email"
                   name="Email"
@@ -403,7 +405,7 @@ const Employees = () => {
               </div>
 
               <div className={styles.field}>
-                <Label>{t('catalogue.employees.workingTime')}</Label>
+                <Label>{noColon(t('catalogue.employees.workingTime'))}</Label>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                   <input
                     type="time"
@@ -423,10 +425,10 @@ const Employees = () => {
                 </div>
               </div>
             </div>
-            <div style={{ display: "flex", justifyContent: "center", marginTop: "24px" }}>
+            <div className={styles.formActions}>
               <ActionButton
                 onClick={handleSave}
-                style={{ width: "240px", padding: "14px", fontSize: "15px" }}
+                style={{ width: "auto", minWidth: "200px", padding: "0 24px", fontSize: "14px", margin: 0, minHeight: "var(--control-h)" }}
               >
                 {t('catalogue.employees.createBtn')}
               </ActionButton>
@@ -463,51 +465,52 @@ const Employees = () => {
                   ))}
                 </Select>
               </SelectContainer>
-              <Label style={{ width: "120px", fontWeight: "bold" }}>{t('catalogue.employees.code')}</Label>
               <input
                 type="text"
                 value={searchCode}
                 onChange={(e) => setSearchCode(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                 placeholder={t('catalogue.employees.searchByCode')}
+                aria-label={t('catalogue.employees.searchByCode')}
                 className={styles.input}
-                style={{ flex: 1 }}
               />
               <ActionButton
                 onClick={handleSearch}
-                style={{ width: "130px", padding: "10px", fontSize: "14px", margin: 0 }}
+                style={{ width: "auto", minWidth: "110px", padding: "0 20px", fontSize: "14px", margin: 0, minHeight: "var(--control-h)" }}
               >
                 {t('common.search')}
               </ActionButton>
+              <div className={styles.toolbarEnd}>
               <Tag variant="accent">{t('catalogue.employees.countEmployees', { count: totalItems })}</Tag>
               <ActionButton
                 variant="secondary"
                 onClick={handleExportExcel}
                 disabled={isExporting || isLoading || isSearching || totalItems === 0}
-                style={{ margin: 0, width: 'auto', padding: '10px 14px', fontSize: '14px', display: 'inline-flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap' }}
+                style={{ margin: 0, width: 'auto', padding: "0 14px", minHeight: "var(--control-h)", fontSize: "14px", display: "inline-flex", alignItems: 'center', gap: '6px', whiteSpace: 'nowrap' }}
               >
                 <AiOutlineDownload size={16} /> {isExporting ? t('catalogue.employees.exporting') : t('catalogue.employees.exportExcel')}
               </ActionButton>
+              </div>
             </div>
 
             <div className={styles.tableWrapper}>
               {isLoading || isSearching ? (
-                <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "160px" }}>
+                <div className={styles.loadingState}>
                   <ClipLoader size={40} color="var(--color-teal)" />
                 </div>
               ) : filteredData.length === 0 ? (
                 <div className={styles.emptyState}>{t('catalogue.employees.notFound')}</div>
               ) : (
-                <Table style={{ minWidth: '1000px' }}>
+                <Table className={styles.table} style={{ minWidth: '880px' }}>
                   <thead>
                     <tr>
-                      <TableHeader style={{ width: "48px" }}>{t('catalogue.employees.colNo')}</TableHeader>
-                      <TableHeader style={{ width: "200px" }}>{t('catalogue.employees.colName')}</TableHeader>
-                      <TableHeader style={{ width: "140px" }}>{t('catalogue.employees.colCode')}</TableHeader>
-                      <TableHeader style={{ width: "180px" }}>{t('catalogue.employees.colPosition')}</TableHeader>
-                      <TableHeader style={{ width: "140px" }}>{t('catalogue.employees.colDob')}</TableHeader>
-                      <TableHeader style={{ width: "180px" }}>{t('catalogue.employees.colEmail')}</TableHeader>
-                      <TableHeader style={{ width: "160px" }}>{t('catalogue.employees.colWorkingTime')}</TableHeader>
+                      <TableHeader>{t('catalogue.employees.colNo')}</TableHeader>
+                      <TableHeader>{t('catalogue.employees.colName')}</TableHeader>
+                      <TableHeader>{t('catalogue.employees.colCode')}</TableHeader>
+                      <TableHeader>{t('catalogue.employees.colPosition')}</TableHeader>
+                      <TableHeader>{t('catalogue.employees.colDob')}</TableHeader>
+                      <TableHeader>{t('catalogue.employees.colEmail')}</TableHeader>
+                      <TableHeader>{t('catalogue.employees.colWorkingTime')}</TableHeader>
                     </tr>
                   </thead>
                   <tbody>
@@ -527,6 +530,7 @@ const Employees = () => {
               )}
             </div>
             {!isLoading && !isSearching && (
+              <div className={styles.pagerRow}>
               <Pagination
                 currentPage={page}
                 totalItems={totalItems}
@@ -534,6 +538,7 @@ const Employees = () => {
                 onPageChange={setPage}
                 itemLabel={t('catalogue.employees.itemLabel')}
               />
+              </div>
             )}
           </div>
         )}

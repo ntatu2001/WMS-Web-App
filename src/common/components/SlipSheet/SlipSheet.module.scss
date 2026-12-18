@@ -1,0 +1,398 @@
+@use '../../styles/breakpoints' as bp;
+
+// Một tờ phiếu nhập/xuất kho: nền giấy, ô kẻ viền, các phần ngăn bằng đường kẻ đậm.
+.sheet {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+}
+
+.top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 24px;
+    border-bottom: 2px solid var(--rule-strong);
+}
+
+.title {
+    font-size: 24px;
+    line-height: 1.25;
+    font-weight: 700;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--control-h);
+    padding: 0 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 600;
+
+    &:hover:not(:disabled) {
+        background: var(--color-accent-soft);
+        border-color: var(--color-teal-dark);
+    }
+
+    &:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+}
+
+.submit {
+    min-height: 52px;
+    margin-left: auto;
+    padding: 0 36px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--control-solid-bg);
+    color: var(--control-solid-fg);
+    font-size: 16px;
+    font-weight: 600;
+
+    &:hover {
+        background: var(--control-solid-bg-hover);
+    }
+}
+
+.banner {
+    margin: 16px 24px 0;
+    padding: 12px 16px;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-control);
+    background: var(--color-surface-2);
+    font-size: 14px;
+
+    ul {
+        margin-top: 8px;
+        padding-left: 20px;
+    }
+}
+
+.bannerError {
+    color: var(--status-error);
+}
+
+.bannerSuccess {
+    color: var(--status-success);
+}
+
+// Lưới ô thông tin đầu phiếu
+.fields {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    // Đường kẻ giữa các ô là khe 1px, nên mép ngoài không bị viền đôi
+    gap: 1px;
+    background: var(--color-border);
+    border-bottom: 2px solid var(--rule-strong);
+
+    @include bp.down(bp.$bp-sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.field {
+    grid-column: span 2;
+    min-height: 76px;
+    padding: 10px 12px 6px;
+    background: var(--color-surface);
+
+    &:focus-within {
+        background: linear-gradient(var(--color-accent-soft), var(--color-accent-soft)), var(--color-surface);
+        outline: 2px solid var(--color-teal-dark);
+        outline-offset: -2px;
+    }
+
+    @include bp.down(bp.$bp-sm) {
+        grid-column: auto;
+    }
+
+    input {
+        min-height: var(--control-h);
+        padding-left: 12px;
+        border: 0;
+        background: transparent;
+        font-size: 16px;
+        font-weight: 500;
+    }
+}
+
+.fieldWide {
+    grid-column: span 3;
+
+    @include bp.down(bp.$bp-sm) {
+        grid-column: auto;
+    }
+}
+
+// Tablet dọc: hai ô mỗi hàng để ngày giờ không bị cắt
+@media (max-width: 900px) and (min-width: 640px) {
+    .field {
+        grid-column: span 3;
+    }
+
+    .fieldDate {
+        grid-column: 1 / -1;
+        order: 1;
+    }
+}
+
+// Tablet ngang: cột ngày rộng hơn cột mã kho để ngày giờ không bị cắt
+@media (max-width: 1100px) and (min-width: 901px) {
+    .fields {
+        grid-template-columns: repeat(2, minmax(0, 4fr)) repeat(2, minmax(0, 3.6fr)) repeat(2, minmax(0, 4.4fr));
+    }
+}
+
+.fieldLabel {
+    padding-left: 12px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.required::after {
+    content: ' *';
+    color: var(--status-error);
+}
+
+.error {
+    margin-top: 4px;
+    color: var(--status-error);
+    font-size: 12.5px;
+}
+
+.field .error {
+    padding-left: 12px;
+}
+
+.rowsError {
+    padding: 12px 24px 0;
+}
+
+// Bảng dòng sản phẩm
+.tableScroll {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    min-width: 620px;
+    border-collapse: collapse;
+    table-layout: fixed;
+
+    th {
+        padding: 12px 8px;
+        border-bottom: 1px solid var(--rule-strong);
+        color: var(--color-text-muted);
+        font-size: 13px;
+        font-weight: 600;
+        text-align: left;
+    }
+
+    td {
+        height: 64px;
+        padding: 8px;
+        border-bottom: 1px solid var(--color-border);
+        // Căn trên để các ô nhập thẳng hàng dù có mã sản phẩm hoặc báo lỗi ở dưới
+        vertical-align: top;
+        overflow-wrap: anywhere;
+    }
+
+    th:first-child,
+    td:first-child {
+        padding-left: 24px;
+    }
+
+    th:last-child,
+    td:last-child {
+        padding-right: 16px;
+        text-align: right;
+    }
+
+    .num {
+        text-align: right;
+    }
+}
+
+.input {
+    width: 100%;
+    height: var(--control-h);
+    padding: 0 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 14px;
+
+    &::placeholder {
+        color: var(--color-text-muted);
+    }
+
+    &:focus {
+        outline: none;
+        border-color: var(--color-teal-dark);
+        box-shadow: 0 0 0 2px var(--color-accent-soft);
+    }
+}
+
+.quantity {
+    text-align: right;
+    font-size: 17px;
+    font-weight: 700;
+
+    &::placeholder {
+        font-size: 13px;
+        font-weight: 400;
+    }
+}
+
+.codeUnder {
+    display: none;
+    margin-top: 2px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    line-height: 18px;
+}
+
+// Màn hẹp: mã sản phẩm xuống dưới tên để tên không bị cắt
+@media (max-width: 1100px) {
+    .table .codeCol {
+        display: none;
+    }
+
+    .codeUnder {
+        display: block;
+    }
+
+    // Gọn chiều cao để phiếu vài dòng vừa màn 1024x768
+    .top {
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .field {
+        min-height: 0;
+        padding: 6px 8px 2px;
+    }
+
+    .table td {
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
+
+    .addRow {
+        margin-top: 8px;
+        margin-bottom: 8px;
+    }
+}
+
+.cellText {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-h);
+}
+
+.auto {
+    color: var(--color-text);
+}
+
+.autoEmpty {
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.hint {
+    margin-top: 4px;
+    color: var(--color-text-muted);
+    font-size: 12.5px;
+}
+
+.delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-h);
+    height: var(--control-h);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-text-muted);
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+        background: var(--color-surface-2);
+        color: var(--status-error);
+    }
+
+    &:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+    }
+}
+
+.addRow {
+    margin: 12px 24px 16px;
+}
+
+// Thanh tổng + nút tạo luôn nằm trong tầm nhìn
+.summary {
+    position: sticky;
+    bottom: calc(-1 * var(--main-pad, 0px));
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 40px;
+    padding: 12px 24px;
+    border-top: 2px solid var(--rule-strong);
+    background: var(--color-surface);
+}
+
+.stat {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    color: var(--color-text-muted);
+    font-size: 14px;
+    white-space: pre;
+
+    strong {
+        color: var(--color-text);
+        font-size: 23px;
+        font-weight: 700;
+    }
+}
+
+// Nút trợ lý chuyển lên cạnh thanh tab để không che nút tạo phiếu và nút xóa dòng
+@media (min-width: 740px) {
+    :global(:root):has(.sheet) {
+        --fab-top: 8px;
+        --fab-bottom: auto;
+    }
+}
+
+.loading {
+    display: flex;
+    justify-content: center;
+    padding: 96px 0;
+}
+
+// Dưới 740px nút trợ lý ở góc dưới phải: chừa chỗ để không che nút tạo phiếu
+@media (max-width: 739px) {
+    .summary {
+        padding-right: 88px;
+    }
+}

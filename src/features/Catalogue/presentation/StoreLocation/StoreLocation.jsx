@@ -20,13 +20,15 @@ import { AiOutlineDownload } from 'react-icons/ai';
 import { exportTableToExcel, excelStamp } from '../../../../common/utils/exportTableToExcel.js';
 import useTranslation from '../../../../common/hooks/useTranslation';
 import { warehouseTypeLabelKey, resolveLabel } from '../../../../common/i18n/labels';
-import styles from './StoreLocation.module.scss';
+import styles from '../Catalogue/CatalogueShared.module.scss';
 
 const errorTextStyle = { color: 'var(--status-error)', fontSize: '12px', marginTop: '4px' };
 
 // Location/GetAllLocations và Location/SearchLocationsByLocationId đều hỗ trợ phân trang thật
 // (pageNumber/itemsPerPage), nên duyệt danh sách hay tìm kiếm đều chỉ tải đúng 1 trang.
 const PAGE_SIZE = 7;
+
+const noColon = (text) => text.replace(/:$/, '');
 
 const warehouseOptions = [
   "Kho thành phẩm",
@@ -312,10 +314,10 @@ const StoreLocation = () => {
           </button>
         </div>
         {!isCreateSectionHidden && (
-          <div>
+          <div className={styles.cardBody}>
             <div className={styles.fieldGrid}>
               <div className={styles.field}>
-                <Label required>{t('catalogue.storeLocation.equipmentName')}</Label>
+                <Label required>{noColon(t('catalogue.storeLocation.equipmentName'))}</Label>
                 <input
                   type="text"
                   name="equipmentName"
@@ -327,7 +329,7 @@ const StoreLocation = () => {
               </div>
 
               <div className={styles.field}>
-                <Label required>{t('catalogue.storeLocation.locationCode')}</Label>
+                <Label required>{noColon(t('catalogue.storeLocation.locationCode'))}</Label>
                 <input
                   type="text"
                   name="locationId"
@@ -339,7 +341,7 @@ const StoreLocation = () => {
               </div>
 
               <div className={styles.field}>
-                <Label>{t('catalogue.storeLocation.description')}</Label>
+                <Label>{noColon(t('catalogue.storeLocation.description'))}</Label>
                 <input
                   type="text"
                   name="status"
@@ -350,7 +352,7 @@ const StoreLocation = () => {
               </div>
 
               <div className={styles.field}>
-                <Label required>{t('catalogue.storeLocation.warehouse')}</Label>
+                <Label required>{noColon(t('catalogue.storeLocation.warehouse'))}</Label>
                 <SelectContainer>
                   <Select
                     value={formData.warehouseName}
@@ -366,7 +368,7 @@ const StoreLocation = () => {
               </div>
 
               <div className={styles.field}>
-                <Label>{t('catalogue.storeLocation.zone')}</Label>
+                <Label>{noColon(t('catalogue.storeLocation.zone'))}</Label>
                 <input
                   type="text"
                   name="warehouseId"
@@ -377,7 +379,7 @@ const StoreLocation = () => {
               </div>
 
               <div className={styles.field}>
-                <Label>{t('catalogue.storeLocation.dimensions')}</Label>
+                <Label>{noColon(t('catalogue.storeLocation.dimensions'))}</Label>
                 <input
                   type="text"
                   name="dimensions"
@@ -388,10 +390,10 @@ const StoreLocation = () => {
                 />
               </div>
             </div>
-            <div style={{ display: "flex", justifyContent: "center", marginTop: "24px" }}>
+            <div className={styles.formActions}>
               <ActionButton
                 onClick={handleSave}
-                style={{ width: "240px", padding: "14px", fontSize: "15px" }}
+                style={{ width: "auto", minWidth: "200px", padding: "0 24px", fontSize: "14px", margin: 0, minHeight: "var(--control-h)" }}
               >
                 {t('catalogue.storeLocation.createBtn')}
               </ActionButton>
@@ -428,51 +430,52 @@ const StoreLocation = () => {
                   ))}
                 </Select>
               </SelectContainer>
-              <Label style={{ width: "120px", fontWeight: "bold" }}>{t('catalogue.storeLocation.locationCode')}</Label>
               <input
                 type="text"
                 value={searchCode}
                 onChange={(e) => setSearchCode(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                 placeholder={t('catalogue.storeLocation.searchByCode')}
+                aria-label={t('catalogue.storeLocation.searchByCode')}
                 className={styles.input}
-                style={{ flex: 1 }}
               />
               <ActionButton
                 onClick={handleSearch}
                 disabled={isSearching}
-                style={{ width: "130px", padding: "10px", fontSize: "14px", margin: 0 }}
+                style={{ width: "auto", minWidth: "110px", padding: "0 20px", fontSize: "14px", margin: 0, minHeight: "var(--control-h)" }}
               >
                 {isSearching ? <ClipLoader size={18} color="#fff" /> : t('common.search')}
               </ActionButton>
+              <div className={styles.toolbarEnd}>
               <Tag variant="accent">{t('catalogue.storeLocation.countLocations', { count: totalItems })}</Tag>
               <ActionButton
                 variant="secondary"
                 onClick={handleExportExcel}
                 disabled={isExporting || isLoading || isSearching || totalItems === 0}
-                style={{ margin: 0, width: 'auto', padding: '10px 14px', fontSize: '14px', display: 'inline-flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap' }}
+                style={{ margin: 0, width: 'auto', padding: "0 14px", minHeight: "var(--control-h)", fontSize: "14px", display: "inline-flex", alignItems: 'center', gap: '6px', whiteSpace: 'nowrap' }}
               >
                 <AiOutlineDownload size={16} /> {isExporting ? t('catalogue.storeLocation.exporting') : t('catalogue.storeLocation.exportExcel')}
               </ActionButton>
+              </div>
             </div>
 
             <div className={styles.tableWrapper}>
               {isLoading || isSearching ? (
-                <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "160px" }}>
+                <div className={styles.loadingState}>
                   <ClipLoader size={40} color="var(--color-teal)" />
                 </div>
               ) : filteredData.length === 0 ? (
                 <div className={styles.emptyState}>{t('catalogue.storeLocation.notFound')}</div>
               ) : (
-                <Table style={{ minWidth: '1000px' }}>
+                <Table className={styles.table} style={{ minWidth: '880px' }}>
                   <thead>
                     <tr>
-                      <TableHeader style={{ width: "48px" }}>{t('catalogue.storeLocation.colNo')}</TableHeader>
-                      <TableHeader style={{ width: "160px" }}>{t('catalogue.storeLocation.colEquipmentName')}</TableHeader>
-                      <TableHeader style={{ width: "140px" }}>{t('catalogue.storeLocation.colCode')}</TableHeader>
-                      <TableHeader style={{ width: "180px" }}>{t('catalogue.storeLocation.colWarehouse')}</TableHeader>
-                      <TableHeader style={{ width: "140px" }}>{t('catalogue.storeLocation.colZone')}</TableHeader>
-                      <TableHeader style={{ width: "160px" }}>{t('catalogue.storeLocation.colDimensions')}</TableHeader>
+                      <TableHeader>{t('catalogue.storeLocation.colNo')}</TableHeader>
+                      <TableHeader>{t('catalogue.storeLocation.colEquipmentName')}</TableHeader>
+                      <TableHeader>{t('catalogue.storeLocation.colCode')}</TableHeader>
+                      <TableHeader>{t('catalogue.storeLocation.colWarehouse')}</TableHeader>
+                      <TableHeader>{t('catalogue.storeLocation.colZone')}</TableHeader>
+                      <TableHeader>{t('catalogue.storeLocation.colDimensions')}</TableHeader>
                     </tr>
                   </thead>
                   <tbody>
@@ -491,6 +494,7 @@ const StoreLocation = () => {
               )}
             </div>
             {!isLoading && !isSearching && (
+              <div className={styles.pagerRow}>
               <Pagination
                 currentPage={page}
                 totalItems={totalItems}
@@ -498,6 +502,7 @@ const StoreLocation = () => {
                 onPageChange={setPage}
                 itemLabel={t('catalogue.storeLocation.itemLabel')}
               />
+              </div>
             )}
           </div>
         )}

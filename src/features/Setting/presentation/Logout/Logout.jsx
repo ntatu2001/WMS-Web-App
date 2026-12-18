@@ -3,9 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../../../store/slices/authSlice';
 import authApi from '../../../../api/authApi';
+import styles from './Logout.module.scss';
 import useTranslation from '../../../../common/hooks/useTranslation';
 
-const Logout = () => {
+const Logout = ({ onCancel }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { t } = useTranslation();
@@ -27,53 +28,19 @@ const Logout = () => {
   };
 
   return (
-    <div
-      style={{
-        textAlign: 'center',
-        fontFamily: 'Arial, sans-serif',
-        backgroundColor: 'var(--color-surface)',
-        color: 'var(--color-text)',
-        padding: '20px',
-        borderRadius: '8px',
-        boxShadow: 'var(--shadow-lg)',
-      }}
-    >
-      <h1
-        style={{
-          fontWeight: 'bold',
-          fontSize: '24px',
-          color: 'var(--color-text)',
-          marginBottom: '10px',
-        }}
-      >
-        {t('account.logoutTitle')}
-      </h1>
-      <p style={{ marginBottom: '20px', color: 'var(--color-text-muted)' }}>
-        {t('account.logoutConfirm')}
-      </p>
-      <button
-        onClick={handleLogout}
-        style={{
-          padding: '10px 20px',
-          backgroundColor: 'var(--status-error)',
-          color: '#fff',
-          border: 'none',
-          borderRadius: '4px',
-          cursor: 'pointer',
-          fontSize: '16px',
-          transition: 'opacity 0.3s, transform 0.2s',
-        }}
-        onMouseOver={(e) => {
-          e.target.style.opacity = '0.9';
-          e.target.style.transform = 'scale(1.05)';
-        }}
-        onMouseOut={(e) => {
-          e.target.style.opacity = '1';
-          e.target.style.transform = 'scale(1)';
-        }}
-      >
-        {t('account.logoutTitle')}
-      </button>
+    <div className={styles.dialog} role="dialog" aria-labelledby="logout-title">
+      <h1 id="logout-title" className={styles.title}>{t('account.logoutTitle')}</h1>
+      <p className={styles.text}>{t('account.logoutConfirm')}</p>
+      <div className={styles.actions}>
+        {onCancel && (
+          <button type="button" className={styles.cancel} onClick={onCancel}>
+            {t('common.cancel')}
+          </button>
+        )}
+        <button type="button" className={styles.confirm} onClick={handleLogout}>
+          {t('account.logoutTitle')}
+        </button>
+      </div>
     </div>
   );
 };

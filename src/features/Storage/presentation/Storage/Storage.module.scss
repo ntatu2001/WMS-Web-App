@@ -4,7 +4,7 @@
     background-color: v.$color-bg;
     width: 100%;
     min-height: 100vh;
-    padding: 20px 24px 48px;
+    padding: 0 0 48px;
     box-sizing: border-box;
 }
 
@@ -43,11 +43,9 @@
 }
 
 .filterLabel {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     color: v.$color-text-muted;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
 }
 
 .legend {
@@ -55,19 +53,16 @@
     align-items: center;
     gap: 20px;
     flex-wrap: wrap;
-    margin-bottom: 20px;
-    padding: 10px 16px;
-    background-color: var(--color-accent-soft);
-    border: 1px solid v.$color-border;
-    border-radius: v.$radius-sm;
+    margin-bottom: 16px;
+    padding: 10px 0;
+    border-top: 1px solid v.$color-border;
+    border-bottom: 1px solid v.$color-border;
 }
 
 .legendKicker {
-    font-size: 12px;
-    font-weight: 700;
-    color: v.$color-text;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-size: 13px;
+    font-weight: 600;
+    color: v.$color-text-muted;
 }
 
 .legendItem {
@@ -79,10 +74,10 @@
 }
 
 .legendSwatch {
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
     flex-shrink: 0;
-    border-radius: 4px;
+    border-radius: 3px;
     border: 1px solid v.$color-border;
 }
 
@@ -95,9 +90,9 @@
 .zoneCard {
     background-color: v.$color-surface;
     border: 1px solid v.$color-border;
-    border-radius: v.$radius-md;
-    box-shadow: v.$shadow-sm;
-    padding: 18px 20px;
+    border-top: 2px solid var(--rule-strong);
+    border-radius: var(--radius-control);
+    padding: 16px 20px 20px;
 }
 
 .zoneCardHeader {
@@ -108,15 +103,13 @@
 }
 
 .zoneKicker {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: v.$color-teal-dark;
+    font-size: 13px;
+    font-weight: 600;
+    color: v.$color-text-muted;
 }
 
 .zoneTitle {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 700;
     color: v.$color-text;
     margin: 0;
@@ -187,6 +180,12 @@
 
 .cellClickable {
     cursor: pointer;
+
+    &:hover {
+        outline: 2px solid var(--color-teal-dark);
+        outline-offset: -2px;
+        z-index: 1;
+    }
 }
 
 .cellDropTarget {
@@ -244,9 +243,9 @@
 .moveConfirmCard {
     background-color: v.$color-surface;
     padding: 20px;
-    border-radius: v.$radius-md;
+    border-radius: var(--radius-control);
     width: 360px;
-    box-shadow: v.$shadow-md;
+    box-shadow: v.$shadow-lg;
 }
 
 .moveConfirmTitle {

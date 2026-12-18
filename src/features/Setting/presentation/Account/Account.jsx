@@ -37,70 +37,64 @@ const Account = ({ onCancel }) => {
     <div className={styles.backdrop} onClick={onCancel}>
       <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
         <div className={styles.header}>
-          <div className={styles.title}>{t('account.manageTitle')}</div>
+          <h1 className={styles.title}>{t('account.manageTitle')}</h1>
           {onCancel && (
-            <button className={styles.closeButton} onClick={onCancel} aria-label={t('common.close')}>
+            <button type="button" className={styles.closeButton} onClick={onCancel} aria-label={t('common.close')}>
               ×
             </button>
           )}
         </div>
 
         <div className={styles.body}>
-          <div className={styles.section}>
-            <p className={styles.sectionTitle}>{t('account.accountInfo')}</p>
-
-            <label className={styles.label}>{t('account.username')}</label>
-            <p className={styles.value}>{userName || '--'}</p>
-
-            <label className={styles.label}>{t('account.role')}</label>
-            <div className={styles.roleChips}>
-              {roles && roles.length > 0 ? (
-                roles.map((role) => (
-                  <span key={role} className={styles.roleChip}>
-                    {role}
-                  </span>
-                ))
-              ) : (
-                <p className={styles.value}>--</p>
-              )}
-            </div>
-          </div>
+          <section className={styles.section}>
+            <h2 className={styles.sectionTitle}>{t('account.accountInfo')}</h2>
+            <dl className={styles.rows}>
+              <div className={styles.row}>
+                <dt>{t('account.username')}</dt>
+                <dd>{userName || '--'}</dd>
+              </div>
+              <div className={styles.row}>
+                <dt>{t('account.role')}</dt>
+                <dd>
+                  {roles && roles.length > 0
+                    ? roles.map((role) => (
+                        <span key={role} className={styles.roleChip}>{role}</span>
+                      ))
+                    : '--'}
+                </dd>
+              </div>
+            </dl>
+          </section>
 
           {employeeId && (
-            <div className={styles.section}>
-              <p className={styles.sectionTitle}>{t('account.employeeInfo')}</p>
+            <section className={styles.section}>
+              <h2 className={styles.sectionTitle}>{t('account.employeeInfo')}</h2>
 
-              {isLoadingEmployee && <p className={styles.value}>{t('common.loading')}</p>}
+              {isLoadingEmployee && <p className={styles.note}>{t('common.loading')}</p>}
 
               {!isLoadingEmployee && employeeInfo && (
-                <>
-                  <label className={styles.label}>{t('account.fullName')}</label>
-                  <p className={styles.value}>{employeeInfo.employeeName || '--'}</p>
-
-                  <label className={styles.label}>{t('account.employeeId')}</label>
-                  <p className={styles.value}>{employeeInfo.employeeId || '--'}</p>
-
-                  <label className={styles.label}>{t('account.dateOfBirth')}</label>
-                  <p className={styles.value}>{findProperty(employeeInfo.employeePropertyDTOs, 'DateOfBirth')}</p>
-
-                  <label className={styles.label}>{t('account.workingTime')}</label>
-                  <p className={styles.value}>{findProperty(employeeInfo.employeePropertyDTOs, 'DailyWorkingTime')}</p>
-
-                  <label className={styles.label}>{t('account.email')}</label>
-                  <p className={styles.value}>{findProperty(employeeInfo.employeePropertyDTOs, 'Email')}</p>
-
-                  <label className={styles.label}>{t('account.phone')}</label>
-                  <p className={styles.value}>{findProperty(employeeInfo.employeePropertyDTOs, 'PhoneNumber')}</p>
-
-                  <label className={styles.label}>{t('account.gender')}</label>
-                  <p className={styles.value}>{findProperty(employeeInfo.employeePropertyDTOs, 'Gender')}</p>
-                </>
+                <dl className={styles.rows}>
+                  {[
+                    ['account.fullName', employeeInfo.employeeName || '--'],
+                    ['account.employeeId', employeeInfo.employeeId || '--'],
+                    ['account.dateOfBirth', findProperty(employeeInfo.employeePropertyDTOs, 'DateOfBirth')],
+                    ['account.workingTime', findProperty(employeeInfo.employeePropertyDTOs, 'DailyWorkingTime')],
+                    ['account.email', findProperty(employeeInfo.employeePropertyDTOs, 'Email')],
+                    ['account.phone', findProperty(employeeInfo.employeePropertyDTOs, 'PhoneNumber')],
+                    ['account.gender', findProperty(employeeInfo.employeePropertyDTOs, 'Gender')],
+                  ].map(([key, value]) => (
+                    <div className={styles.row} key={key}>
+                      <dt>{t(key)}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
               )}
 
               {!isLoadingEmployee && !employeeInfo && (
-                <p className={styles.value}>{t('account.employeeLoadError')}</p>
+                <p className={styles.note}>{t('account.employeeLoadError')}</p>
               )}
-            </div>
+            </section>
           )}
         </div>
       </div>

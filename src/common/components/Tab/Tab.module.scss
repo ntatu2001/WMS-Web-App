@@ -1,37 +1,36 @@
 @use '../../styles/variables' as v;
 
+// Tab gạch chân: nhẹ hơn thanh khối để nội dung bên dưới là trọng tâm.
+.tabContainer {
+    display: flex;
+    gap: 4px;
+    margin: 0 0 16px;
+    border-bottom: 1px solid v.$color-border;
+    overflow-x: auto;
+}
+
 .tabButton {
-    padding: 14px 0;
-    font-size: 16px;
-    font-weight: 700;
-    text-align: center;
+    min-height: var(--control-h);
+    padding: 0 16px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    font-size: 15px;
+    white-space: nowrap;
     cursor: pointer;
-    border: 1px solid v.$color-border;
-    width: 50%;
-    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .tabButton_active {
-    background-color: var(--control-solid-bg);
-    color: var(--control-solid-fg);
-    border-color: var(--control-solid-bg);
+    border-bottom-color: var(--color-teal-dark);
+    color: v.$color-text;
+    font-weight: 600;
 }
 
 .tabButton_inactive {
-    background-color: v.$color-surface;
     color: v.$color-text-muted;
 
     &:hover {
-        background-color: var(--color-accent-soft);
         color: v.$color-text;
+        background-color: var(--color-accent-soft);
     }
-}
-
-.tabContainer {
-    margin: 1.25rem;
-    display: flex;
-    width: 98%;
-    border-radius: v.$radius-md;
-    overflow: hidden;
-    box-shadow: v.$shadow-sm;
 }

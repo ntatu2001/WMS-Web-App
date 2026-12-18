@@ -7,11 +7,11 @@ import useTranslation from '../../../../common/hooks/useTranslation';
 import { cellStatusLabelKey, resolveLabel } from '../../../../common/i18n/labels';
 
 const STATUS_COLORS = {
-    'Đang chứa hàng': '#0089D7',
-    'Đã đầy': '#00294D',
+    'Đang chứa hàng': 'var(--cell-in-use)',
+    'Đã đầy': 'var(--cell-full)',
 };
 
-const getStatusColor = (status) => STATUS_COLORS[status] || 'inherit';
+const getStatusColor = (status) => STATUS_COLORS[status] || 'var(--status-neutral)';
 
 const DetailModal = ({ data, onClose, position, onViewDetails, isLoading }) => {
     const { t } = useTranslation();
@@ -151,7 +151,7 @@ const DetailModal = ({ data, onClose, position, onViewDetails, isLoading }) => {
                         <span className={styles.infoValue}>{details?.length}m x {details?.width}m x {details?.height}m</span>
 
                         <span className={styles.infoLabel}>{t('storage.conditionLabel')}</span>
-                        <span className={styles.statusValue} style={{ color: getStatusColor(details?.status) }}>{resolveLabel(cellStatusLabelKey, details?.status, t)}</span>
+                        <span className={styles.statusValue} style={{ '--tag': getStatusColor(details?.status) }}>{resolveLabel(cellStatusLabelKey, details?.status, t)}</span>
 
                         <span className={styles.infoLabel}>{t('storage.maxVolumeLabel')}</span>
                         <span className={styles.infoValue}>{maxVolume?.toFixed(2)}m³</span>

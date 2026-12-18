@@ -27,10 +27,11 @@
     overflow: hidden;
     background-color: v.$color-surface;
     color: v.$color-text;
-    border-radius: 16px;
+    border-radius: var(--radius-control);
     box-shadow: v.$shadow-lg;
+    border-top: 2px solid var(--rule-strong);
     // Cùng font với các màn hình Cài đặt khác
-    font-family: Arial, sans-serif;
+    font-family: inherit;
 
     button,
     input {
@@ -59,7 +60,7 @@
     width: 34px;
     height: 34px;
     border: none;
-    border-radius: 9px;
+    border-radius: var(--radius-control);
     background: none;
     color: v.$color-text-muted;
     font-size: 22px;
@@ -103,7 +104,7 @@
     padding: 0 14px;
     box-sizing: border-box;
     border: 1.5px dashed v.$color-teal-dark;
-    border-radius: 8px;
+    border-radius: var(--radius-control);
     background-color: v.$color-surface;
     font-size: 14px;
     cursor: pointer;
@@ -139,7 +140,7 @@
     padding: 0 14px;
     box-sizing: border-box;
     border: 1.5px solid v.$color-border;
-    border-radius: 8px;
+    border-radius: var(--radius-control);
     background-color: v.$color-surface;
     color: v.$color-text;
     font-size: 14px;
@@ -158,7 +159,7 @@
     height: 36px;
     padding: 0 14px;
     border: none;
-    border-radius: 8px;
+    border-radius: var(--radius-control);
     color: #fff;
     font-size: 13.5px;
     font-weight: 700;
@@ -188,12 +189,28 @@
 
 .reindex {
     composes: button;
-    background-color: var(--status-info);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+
+    &:hover:not(:disabled) {
+        filter: none;
+        background-color: var(--color-accent-soft);
+    }
 }
 
 .delete {
     composes: button;
-    background-color: var(--status-disconnected);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--status-error);
+
+    &:hover:not(:disabled) {
+        filter: none;
+        background-color: var(--status-error);
+        border-color: var(--status-error);
+        color: #fff;
+    }
 }
 
 .cancel {
