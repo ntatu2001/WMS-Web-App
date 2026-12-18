@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { AiOutlineClose, AiOutlineDelete, AiOutlineHistory, AiOutlineMessage, AiOutlinePlus } from 'react-icons/ai';
+import { AiOutlineClose, AiOutlineDelete, AiOutlineHistory, AiOutlineMessage, AiOutlineMinus, AiOutlinePlus } from 'react-icons/ai';
 import { BsRobot } from 'react-icons/bs';
 import aiApi from '../../api/aiApi';
 import useTranslation from '../../common/hooks/useTranslation';
@@ -25,6 +25,9 @@ const ChatWidget = () => {
     const [conversations, setConversations] = useState(null);
     const [isStreaming, setIsStreaming] = useState(false);
     const [notice, setNotice] = useState('');
+    // null = kích thước mặc định của CSS; sau khi kéo thì lưu px
+    const [size, setSize] = useState(null);
+    const panelRef = useRef(null);
     const abortRef = useRef(null);
     const keyRef = useRef(0);
 
@@ -180,6 +183,37 @@ const ChatWidget = () => {
         }
     };
 
+    // Thu nhỏ: chỉ ẩn khung, hội thoại và luồng trả lời vẫn giữ nguyên
+    const minimize = () => setIsOpen(false);
+
+    // Đóng hẳn: kết thúc hội thoại hiện tại
+    const closeAndReset = () => {
+        startNew();
+        setIsOpen(false);
+    };
+
+    // axis: 'x' (cạnh trái), 'y' (cạnh trên) hoặc 'xy' (góc trên-trái)
+    const startResize = (axis) => (event) => {
+        event.preventDefault();
+        const rect = panelRef.current.getBoundingClientRect();
+        const startX = event.clientX;
+        const startY = event.clientY;
+        const onMove = (e) => {
+            const maxW = window.innerWidth - 40;
+            const maxH = window.innerHeight - 40;
+            setSize({
+                width: axis.includes('x') ? Math.min(maxW, Math.max(320, rect.width + (startX - e.clientX))) : rect.width,
+                height: axis.includes('y') ? Math.min(maxH, Math.max(360, rect.height + (startY - e.clientY))) : rect.height,
+            });
+        };
+        const onUp = () => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+    };
+
     if (!isOpen) {
         return (
             <button type="button" className={styles.fab} onClick={() => setIsOpen(true)} aria-label={t('assistant.open')}>
@@ -189,7 +223,10 @@ const ChatWidget = () => {
     }
 
     return (
-        <section className={styles.panel} aria-label={t('assistant.title')}>
+        <section ref={panelRef} className={styles.panel} style={size || undefined} aria-label={t('assistant.title')}>
+            <div className={styles.resizeLeft} onPointerDown={startResize('x')} aria-hidden="true" />
+            <div className={styles.resizeTop} onPointerDown={startResize('y')} aria-hidden="true" />
+            <div className={styles.resizeHandle} onPointerDown={startResize('xy')} role="separator" aria-label={t('assistant.resize')} title={t('assistant.resize')} />
             <header className={styles.header}>
                 <span className={styles.avatar} aria-hidden="true"><BsRobot /></span>
                 <div className={styles.heading}>
@@ -202,7 +239,10 @@ const ChatWidget = () => {
                 <button type="button" className={styles.iconButton} onClick={showHistory} aria-label={t('assistant.history')} title={t('assistant.history')} aria-pressed={view === 'history'}>
                     <AiOutlineHistory />
                 </button>
-                <button type="button" className={styles.iconButton} onClick={() => setIsOpen(false)} aria-label={t('common.close')}>
+                <button type="button" className={styles.iconButton} onClick={minimize} aria-label={t('assistant.minimize')} title={t('assistant.minimize')}>
+                    <AiOutlineMinus />
+                </button>
+                <button type="button" className={styles.iconButton} onClick={closeAndReset} aria-label={t('common.close')} title={t('common.close')}>
                     <AiOutlineClose />
                 </button>
             </header>

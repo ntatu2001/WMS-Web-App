@@ -12,6 +12,8 @@ export default {
       statistics: 'Summarize issues by month',
     },
     open: 'Open assistant',
+    minimize: 'Minimize',
+    resize: 'Resize chat window',
     title: 'Warehouse assistant',
     newChat: 'New conversation',
     history: 'Recent conversations',

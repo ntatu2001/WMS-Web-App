@@ -36,6 +36,7 @@ $solid: var(--control-solid-bg);
     bottom: 20px;
     z-index: 30;
     width: 420px;
+    max-width: calc(100vw - 40px);
     height: min(660px, calc(100vh - 40px));
     display: flex;
     flex-direction: column;
@@ -61,6 +62,44 @@ $solid: var(--control-solid-bg);
         height: 100%;
         border-radius: 0;
     }
+}
+
+.resizeHandle,
+.resizeLeft,
+.resizeTop {
+    position: absolute;
+    touch-action: none;
+
+    @include bp.down(bp.$bp-sm) {
+        display: none;
+    }
+}
+
+.resizeHandle {
+    top: 0;
+    left: 0;
+    z-index: 2;
+    width: 18px;
+    height: 18px;
+    cursor: nwse-resize;
+}
+
+.resizeLeft {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    width: 6px;
+    cursor: ew-resize;
+}
+
+.resizeTop {
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    height: 6px;
+    cursor: ns-resize;
 }
 
 .header {
