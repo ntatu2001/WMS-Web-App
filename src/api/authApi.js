@@ -34,9 +34,9 @@ const authApi = {
         return axiosClient.post(url, { userName, password });
     },
 
-    refresh(refreshToken) {
+    refresh(refreshToken, config) {
         const url = 'Auth/Refresh';
-        return axiosClient.post(url, { refreshToken });
+        return axiosClient.post(url, { refreshToken }, config);
     },
 
     logout(refreshToken) {

@@ -1,6 +1,7 @@
 import axios from 'axios';
 import store from '../store/store';
 import { tokensRefreshed, logout } from '../store/slices/authSlice';
+import { redirectToLogin } from '../common/utils/loginRedirect';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -45,7 +46,7 @@ export function refreshAccessToken() {
       } catch (refreshError) {
         // Refresh token cũng hết hạn/không hợp lệ -> bắt buộc đăng nhập lại
         store.dispatch(logout());
-        window.location.href = '/login';
+        redirectToLogin();
         throw refreshError;
       } finally {
         refreshPromise = null;

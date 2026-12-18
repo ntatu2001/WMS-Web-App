@@ -5,6 +5,10 @@ import { tokensRefreshed, bootstrapFailed } from '../../store/slices/authSlice';
 import { setLoading } from '../../store/slices/appSlice';
 import authApi, { decodeRoles, decodeEmployeeId } from '../../api/authApi';
 
+// Backend chạy trên gói miễn phí có thể "ngủ" và mất cả phút để khởi động lại. Quá hạn này thì thôi chờ
+// và chuyển sang trang đăng nhập, thay vì để spinner toàn trang quay mãi.
+export const BOOTSTRAP_REFRESH_TIMEOUT_MS = 8000;
+
 const LoginGuard = () => {
   const isLogin = useSelector((state) => state.auth.isLogin);
   const accessToken = useSelector((state) => state.auth.accessToken);
@@ -17,7 +21,9 @@ const LoginGuard = () => {
   useEffect(() => {
     if (!accessToken && refreshToken && isBootstrapping) {
       dispatch(setLoading(true));
-      authApi.refresh(refreshToken)
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), BOOTSTRAP_REFRESH_TIMEOUT_MS);
+      authApi.refresh(refreshToken, { signal: controller.signal })
         .then((data) => {
           dispatch(tokensRefreshed({
             accessToken: data.accessToken,
@@ -30,6 +36,7 @@ const LoginGuard = () => {
           dispatch(bootstrapFailed());
         })
         .finally(() => {
+          clearTimeout(timer);
           dispatch(setLoading(false));
         });
     }
